@@ -1,6 +1,6 @@
 // The facilitator console: PIN, start, call next with the exact confirm copy, undo, stale leader.
 import { test, expect, type Page } from '@playwright/test';
-import { PIN, hostSocket, resetRoom, TEAM, TEAM_UP, playerName } from './helpers';
+import { PIN, hostSocket, resetRoom, TEAM, TEAM_UP, playerName, teamSize } from './helpers';
 
 test.beforeEach(async ({ baseURL }) => { await resetRoom(baseURL!); });
 
@@ -100,8 +100,8 @@ test('host: people panel moves a player in warm-up only', async ({ page }) => {
   await openHost(page);
   await page.getByRole('tab', { name: 'People' }).click();
   await page.getByLabel(`Move ${playerName('p01')} to another team`).selectOption('pixel');
-  await expect(page.locator('.h-team-head', { hasText: TEAM.pixel })).toHaveText(`${TEAM.pixel} 0/6`);
-  await expect(page.locator('.h-team-head', { hasText: TEAM.otter })).toHaveText(`${TEAM.otter} 0/4`);
+  await expect(page.locator('.h-team-head', { hasText: TEAM.pixel })).toHaveText(`${TEAM.pixel} 0/${teamSize('pixel') + 1}`);
+  await expect(page.locator('.h-team-head', { hasText: TEAM.otter })).toHaveText(`${TEAM.otter} 0/${teamSize('otter') - 1}`);
   await expect(page.getByLabel('Goes first')).toHaveValue('otter');
 });
 
