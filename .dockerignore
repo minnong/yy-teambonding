@@ -1,0 +1,9 @@
+node_modules
+dist
+.wrangler
+.dev.vars
+.git
+.superpowers
+test-results
+playwright-report
+*.log

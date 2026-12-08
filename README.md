@@ -107,7 +107,25 @@ Other things to know:
 
 ## 10. Fallback
 
-If Cloudflare's free limits are hit, the alternative is a paid Node host (about $5 to 7 a month). That version is not built and would need work, so the dry-run message check matters.
+If Cloudflare's free limits are hit, run the container version (below) on any server you have, or use a paid Cloudflare plan.
+
+### Running it in a container (e.g. a mock or internal environment)
+
+The `Dockerfile` runs the same app on Cloudflare's open-source runtime, so it needs no Cloudflare account and has no daily message limit.
+
+```
+docker build -t team-lobby .
+docker run -p 8787:8787 -e HOST_PIN='a-long-pin' -v team-lobby-data:/data team-lobby
+```
+
+Then open `http://<server>:8787` (players) and `http://<server>:8787/host` (host).
+
+- **One container only.** All players must reach the same container, because the room lives inside it. Don't scale it to more than 1 replica.
+- **Keep `/data` on a volume.** It holds the roster, scores and calls. Without a volume, a restart loses them.
+- **HTTPS and WebSockets.** Put it behind your usual load balancer or ingress for HTTPS. The ingress must allow WebSocket connections on `/ws`, or the game won't connect.
+- **New roster:** rebuild the image, restart the container, then press Reset on the host page.
+- **Apple-silicon Mac, x86 server:** build with `docker build --platform linux/amd64 -t team-lobby .`
+- The build needs internet access to `registry.npmjs.org` to install packages. Running the container doesn't need internet access.
 
 ## 11. Credits
 
