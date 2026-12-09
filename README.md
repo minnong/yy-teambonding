@@ -33,7 +33,7 @@ Edit `content/event.json`:
 }
 ```
 
-The same file also holds the icebreakers, riddles, quiz questions and the final boss puzzle. Then run `npm run check-content`. It checks the file the way the server will and lists each team's size. Then run `npm run deploy`. Deploy runs the same check first and stops if the file has a problem, so a typo can't break the live site.
+The same file also holds the icebreakers, riddles, quiz questions and the final boss puzzle, and an optional `"startsAt": "2pm"` (the time on the warm-up "Riddles unlock at" pill). Then run `npm run check-content`. It checks the file the way the server will and lists each team's size. Then run `npm run deploy`. Deploy runs the same check first and stops if the file has a problem, so a typo can't break the live site.
 
 **After deploying a new roster, press Reset on the host page** (Scores tab, Danger zone). The room keeps the roster it already has saved, so the new names and teams only appear after a Reset. Do this before the event, never during it.
 
@@ -89,6 +89,8 @@ Other things to know:
 
 - "Reconnecting..." at the top of the host page means the connection dropped. The buttons are disabled until it is back (a few seconds). Nothing is lost.
 - The goes-last team (Team 7, marked 🏁) is never "Next up" while any other team is playing, even when it has the most points. Every leaderboard lists it after the others: the wall board shows "🏁 TEAM 7 · LAST" with its score, and the phone leaderboard and host page show "🏁 Team 7 · goes last". Its table sign reads "🏁 ★ score". It is called last.
+- Riddles are shared by the team: each team has one riddle at a time, at its own table, and anyone on the team can answer it (+30). Skip asks "Skip for your whole team?" first, then moves the whole team on to the next riddle, which unlocks after 15 s. Teammates see a toast saying who solved or skipped it.
+- During the warm-up, a player at their own table sees a grey "🧩 Riddles unlock at 2pm" pill where the Riddle button will be. The time comes from `"startsAt"` in `content/event.json` (optional, up to 20 characters; without it the pill says "when the game starts").
 - The last team left gets a "final boss" puzzle. Call them when the next activity is ready, whether or not they finished it.
 - Each button ignores very quick double taps on purpose.
 
