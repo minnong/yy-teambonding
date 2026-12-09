@@ -34,7 +34,11 @@ Edit `content/event.json`:
 
 The same file also holds the icebreakers, riddles, quiz questions and the final boss puzzle. Then run `npm run check-content`. It checks the file the way the server will and lists each team's size. Then run `npm run deploy`. Deploy runs the same check first and stops if the file has a problem, so a typo can't break the live site.
 
-`npm test` is for developers. Its tests are written against the placeholder roster (Player 01 to Player 36), so it can fail once you put in the real names. That does not mean the file is wrong.
+**After deploying a new roster, press Reset on the host page** (Scores tab, Danger zone). The room keeps the roster it already has saved, so the new names and teams only appear after a Reset. Do this before the event, never during it.
+
+After a Reset, everyone picks their name again: every phone that joined before it (even one that was closed at the time) goes back to the name list. A name that did not change keeps its avatar; a renamed slot starts with a new one.
+
+`npm test` is for developers. It uses its own copy of the placeholder roster, so it keeps passing whatever you put in `content/event.json`.
 
 ## 3. Optional: your own domain
 
@@ -45,7 +49,7 @@ The domain must already be on Cloudflare. In the Cloudflare dashboard, open Work
 Fill the room with 35 fake players:
 
 ```
-npm run bots -- --url https://team-lobby.<account>.workers.dev --allow-remote --bots 35 --minutes 5 --pin <your pin> --reset --start
+npm run bots -- --url https://yuanyang.minn.codes --allow-remote --bots 35 --minutes 5 --pin <your pin> --reset --start
 ```
 
 - It only works while the room is in warm-up. If the event has started, the bots refuse and do nothing.
@@ -78,7 +82,7 @@ All buttons are on the Run tab unless noted. Tabs: Run, Scores, People, QR.
 | Undo last call (bring back TEAMNAME) | You called by mistake | The button shows the team's name. A confirm asks "Bring TEAM X back into the game?"; press "Bring them back". |
 | Pause / Resume | You need everyone to stop for a moment | Freezes the room (the header shows PAUSED). Resume carries on. |
 | Scores tab: -10, -5, +5, +10 under each team | A dispute over points | Changes that team's score by that amount. |
-| Scores tab: Reset event | Dry runs only, before the event | Clears everything and sends everyone back to the start. You must confirm twice and type RESET. **Never press Reset during the event — it erases all scores and sends everyone back to the start.** |
+| Scores tab: Reset event | Dry runs only, before the event | Clears everything and sends everyone back to the start. You must confirm twice and type RESET. **Never press Reset during the event — it erases all scores and sends everyone back to the start.** After a Reset, everyone picks their name again. |
 
 Other things to know:
 
@@ -103,7 +107,25 @@ Other things to know:
 
 ## 10. Fallback
 
-If Cloudflare's free limits are hit, the alternative is a paid Node host (about $5 to 7 a month). That version is not built and would need work, so the dry-run message check matters.
+If Cloudflare's free limits are hit, run the container version (below) on any server you have, or use a paid Cloudflare plan.
+
+### Running it in a container (e.g. a mock or internal environment)
+
+The `Dockerfile` runs the same app on Cloudflare's open-source runtime, so it needs no Cloudflare account and has no daily message limit.
+
+```
+docker build -t team-lobby .
+docker run -p 8787:8787 -e HOST_PIN='a-long-pin' -v team-lobby-data:/data team-lobby
+```
+
+Then open `http://<server>:8787` (players) and `http://<server>:8787/host` (host).
+
+- **One container only.** All players must reach the same container, because the room lives inside it. Don't scale it to more than 1 replica.
+- **Keep `/data` on a volume.** It holds the roster, scores and calls. Without a volume, a restart loses them.
+- **HTTPS and WebSockets.** Put it behind your usual load balancer or ingress for HTTPS. The ingress must allow WebSocket connections on `/ws`, or the game won't connect.
+- **New roster:** rebuild the image, restart the container, then press Reset on the host page.
+- **Apple-silicon Mac, x86 server:** build with `docker build --platform linux/amd64 -t team-lobby .`
+- The build needs internet access to `registry.npmjs.org` to install packages. Running the container doesn't need internet access.
 
 ## 11. Credits
 
@@ -115,5 +137,6 @@ The art comes from the Liberated Pixel Cup (LPC) character generator. Full attri
 - `npm run dev`: local dev server.
 - `npm test`: unit and worker tests (builds first). It works without `.dev.vars`, because the worker tests bind their own test-only PIN.
 - `npm run check-content`: validates `content/event.json`.
+- Unit and worker tests use a frozen placeholder roster in `tests/fixtures/event.json`, so editing the real roster never breaks them. Browser tests read names from the real roster.
 - `npx playwright test`: browser tests (local only).
 - `npm run typecheck`: type check.
