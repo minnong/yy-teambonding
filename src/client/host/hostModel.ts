@@ -29,6 +29,11 @@ export function sinceLastCall(lastCallAt: number | null, now: number): string {
   return lastCallAt === null ? '—' : formatElapsed(now - lastCallAt);
 }
 
+/** Teams the People panel offers for "Goes first", in table order: never the goes-last team. */
+export function goesFirstChoices(s: PublicSnapshot): TeamId[] {
+  return s.teamOrder.filter((id) => Object.hasOwn(s.teams, id) && !s.teams[id]!.goesLast);
+}
+
 /** The Start-competition confirm: who goes first (sent out straight away) and, if any, who goes last. */
 export function startConfirmText(s: PublicSnapshot): string {
   const teams = Object.values(s.teams);

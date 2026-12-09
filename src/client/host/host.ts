@@ -8,7 +8,7 @@ import { add, button, el } from '../ui/dom';
 import type { HostAction } from '@shared/protocol';
 import type { TeamId } from '@shared/types';
 import {
-  budgetLevel, budgetText, buttonStates, callConfirmText, callTimerState, guardUntil, isLocked, leaderboardRows, startConfirmText,
+  budgetLevel, budgetText, buttonStates, callConfirmText, callTimerState, guardUntil, isLocked, leaderboardRows, startConfirmText, goesFirstChoices,
   MODAL_GUARD_MS, nextUpText, sinceLastCall, teamCountText, undoTarget, type ButtonStates, type Guard, type HostState,
 } from './hostModel';
 import { Heartbeat } from '../heartbeat';
@@ -455,7 +455,7 @@ function renderPeople(b: ButtonStates): void {
     view.people.replaceChildren(el('p', 'h-hint', 'People can only be moved or removed before the competition starts.'));
     return;
   }
-  const teamOptions = (sel: HTMLSelectElement, current: TeamId | null, placeholder: string | null) => {
+  const teamOptions = (sel: HTMLSelectElement, current: TeamId | null, placeholder: string | null, ids: TeamId[] = s.teamOrder) => {
     if (placeholder) {
       const o = el('option', '', placeholder);
       o.value = '';
@@ -463,7 +463,7 @@ function renderPeople(b: ButtonStates): void {
       o.disabled = true;
       sel.appendChild(o);
     }
-    for (const id of s.teamOrder) {
+    for (const id of ids) {
       const t = s.teams[id];
       if (!t || (placeholder && id === current)) continue;
       const o = el('option', '', t.name);
@@ -476,7 +476,7 @@ function renderPeople(b: ButtonStates): void {
   const first = el('label', 'h-first');
   const firstSel = el('select', 'h-select');
   firstSel.setAttribute('aria-label', 'Goes first');
-  teamOptions(firstSel, Object.values(s.teams).find((t) => t.goesFirst)?.id ?? null, null);
+  teamOptions(firstSel, Object.values(s.teams).find((t) => t.goesFirst)?.id ?? null, null, goesFirstChoices(s));
   firstSel.addEventListener('change', () => { send({ type: 'host.setGoesFirst', teamId: firstSel.value }); firstSel.blur(); });
   add(first, el('span', '', 'Goes first'), firstSel);
   const kids: HTMLElement[] = [first];

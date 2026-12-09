@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { Heartbeat } from '../../src/client/heartbeat';
 import {
-  budgetLevel, budgetPercent, budgetText, buttonStates, callConfirmText, callTimerState, formatElapsed, startConfirmText,
+  budgetLevel, budgetPercent, budgetText, buttonStates, callConfirmText, callTimerState, formatElapsed, startConfirmText, goesFirstChoices,
   leaderboardRows, nextUpText, sinceLastCall, teamCountText, undoTarget, type HostState,
   guardUntil, isLocked, MODAL_GUARD_MS, REPLY_COOLDOWN_MS, type Guard,
 } from '../../src/client/host/hostModel';
@@ -71,6 +71,14 @@ describe('formatElapsed', () => {
   it('sinceLastCall shows a dash before the competition', () => {
     expect(sinceLastCall(null, 5000)).toBe('—');
     expect(sinceLastCall(1000, 66_000)).toBe('1:05');
+  });
+});
+
+describe('goesFirstChoices', () => {
+  it('offers every team in table order except the goes-last team', () => {
+    expect(goesFirstChoices(snap())).toEqual(['otter', 'pixel', 'comet']);
+    const withLast = snap({}, [team('otter', 0, { goesFirst: true }), team('maple', 0, { goesLast: true }), team('pixel', 0)]);
+    expect(goesFirstChoices(withLast)).toEqual(['otter', 'pixel']);
   });
 });
 
