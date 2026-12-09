@@ -9,19 +9,26 @@ import { BOARD, COLORS, mono, smoothText } from './roomArt';
 export type BoardRowKind = 'leader' | 'team' | 'departed';
 export interface BoardRow { kind: BoardRowKind; text: string }
 
-/** `1 OTTER .....240`: exactly `width` chars, dots before the score, long names truncated with … */
-export function boardLine(rank: number, name: string, score: number, width: number): string {
+/**
+ * `1 OTTER .....240`: exactly `width` chars, dots before the score, long names truncated with ….
+ * An optional `tag` follows the name and is never cut (`🏁 MAPLE · LAST ...90`).
+ */
+export function boardLine(rank: number | string, name: string, score: number, width: number, tag = ''): string {
   const right = String(score);
   const maxLeft = width - right.length - 3; // a space and at least two dots
-  let left = `${rank} ${name.toUpperCase()}`;
-  if ([...left].length > maxLeft) left = `${[...left].slice(0, maxLeft - 1).join('').trimEnd()}…`;
+  const head = `${rank} `, tail = tag ? ` ${tag}` : '';
+  let mid = [...name.toUpperCase()];
+  const room = maxLeft - [...head].length - [...tail].length;
+  if (mid.length > room) mid = [...`${mid.slice(0, Math.max(0, room - 1)).join('').trimEnd()}…`];
+  const left = `${head}${mid.join('')}${tail}`;
   const dots = width - [...left].length - 1 - right.length;
   return `${left} ${'.'.repeat(Math.max(2, dots))}${right}`;
 }
 
 /**
  * Playing teams in call order: score descending, ties to whoever reached the score first, then
- * teamOrder (shared/ranking.ts, the same rule as CALL NEXT TEAM). Shared with the HUD overlay.
+ * teamOrder, the goes-last team after the rest (shared/ranking.ts, the same rule as CALL NEXT
+ * TEAM). Shared with the HUD overlay.
  */
 export function rankPlaying(s: PublicSnapshot): Team[] {
   return rankPlayingTeams(s);
@@ -29,13 +36,14 @@ export function rankPlaying(s: PublicSnapshot): Team[] {
 
 /**
  * Playing teams in call order (rankPlaying), the leader marked when they have points, then
- * departed teams in departure order as `✅ {ordinal} {name}`.
+ * departed teams in departure order as `✅ {ordinal} {name}`. The goes-last team shows as
+ * `🏁 {NAME} · LAST ...{score}` after the others (so it only leads once it is alone).
  */
 export function rankBoard(s: PublicSnapshot, width: number): BoardRow[] {
   const playing = rankPlaying(s);
   const rows: BoardRow[] = playing.map((t, i) => ({
     kind: i === 0 && t.score > 0 ? 'leader' : 'team',
-    text: boardLine(i + 1, t.name, t.score, width),
+    text: t.goesLast ? boardLine('🏁', t.name, t.score, width, '· LAST') : boardLine(i + 1, t.name, t.score, width),
   }));
   s.departures.forEach((id, i) => {
     const t = s.teams[id];

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
 import { Heartbeat } from '../../src/client/heartbeat';
 import {
-  budgetLevel, budgetPercent, budgetText, buttonStates, callConfirmText, callTimerState, formatElapsed,
+  budgetLevel, budgetPercent, budgetText, buttonStates, callConfirmText, callTimerState, formatElapsed, startConfirmText,
   leaderboardRows, nextUpText, sinceLastCall, teamCountText, undoTarget, type HostState,
   guardUntil, isLocked, MODAL_GUARD_MS, REPLY_COOLDOWN_MS, type Guard,
 } from '../../src/client/host/hostModel';
@@ -74,6 +74,15 @@ describe('formatElapsed', () => {
   });
 });
 
+describe('startConfirmText', () => {
+  it('names who goes first, and who goes last when there is one', () => {
+    expect(startConfirmText(snap())).toBe('Start the competition? TEAM OTTER goes first and is sent out straight away.');
+    const withLast = snap({}, [team('otter', 0, { goesFirst: true }), team('pixel', 0), team('Team 7', 0, { goesLast: true })]);
+    expect(startConfirmText(withLast)).toBe('Start the competition? TEAM OTTER goes first and is sent out straight away. TEAM 7 goes last.');
+    expect(startConfirmText(snap({}, [team('pixel', 0)]))).toBe('Start the competition? No team is set to go first.');
+  });
+});
+
 describe('callConfirmText', () => {
   it('is the verbatim copy with the name in upper case', () => {
     expect(callConfirmText({ name: 'Pixel', score: 210 })).toBe('This will call TEAM PIXEL (210 pts)');
@@ -125,6 +134,21 @@ describe('teamCountText and leaderboardRows', () => {
     expect(rows[3]!.label).toBe('✅ 2ND Pixel');
     expect(rows[0]!.label).toBe('Koala');
     expect(rows[0]!.count).toBe('0/5');
+    expect(rows.map((r) => r.text)).toEqual(['1. Koala', '2. Comet', '✅ 1ST Otter', '✅ 2ND Pixel']);
+  });
+  it('lists the goes-last team after the other playing teams, unranked, as 🏁 {name} · goes last', () => {
+    const rows = leaderboardRows(hs(competition({
+      teamOrder: ['otter', 'pixel', 'maple', 'comet', 'koala'],
+      teams: {
+        otter: team('otter', 0, { goesFirst: true, status: 'departed', departedOrder: 1 }),
+        pixel: team('pixel', 120, { status: 'departed', departedOrder: 2 }),
+        maple: team('maple', 900, { goesLast: true }),
+        comet: team('comet', 40), koala: team('koala', 210),
+      },
+    })));
+    expect(rows.map((r) => r.teamId)).toEqual(['koala', 'comet', 'maple', 'otter', 'pixel']);
+    expect(rows[2]).toMatchObject({ kind: 'playing', rank: null, label: 'Maple', text: '🏁 Maple · goes last', score: 900 });
+    expect(rows.map((r) => r.rank)).toEqual([1, 2, null, 1, 2]);
   });
   it('ties keep team order', () => {
     const rows = leaderboardRows(hs(snap()));

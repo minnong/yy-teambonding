@@ -6,9 +6,10 @@ import { ordinal } from '@shared/ordinal';
 import type { Team } from '@shared/types';
 import { ART, COLORS, TABLE_TEX, mono, smoothText } from './roomArt';
 
-/** `★ {score}` while playing, `✅ WENT {ordinal}` once the team has left. */
+/** `★ {score}` while playing (`🏁 ★ {score}` for the goes-last team), `✅ WENT {ordinal}` once the team has left. */
 export function signText(team: Team): string {
-  return team.status === 'departed' ? `✅ WENT ${ordinal(team.departedOrder ?? 0)}` : `★ ${team.score}`;
+  if (team.status === 'departed') return `✅ WENT ${ordinal(team.departedOrder ?? 0)}`;
+  return `${team.goesLast ? '🏁 ' : ''}★ ${team.score}`;
 }
 
 /** Longest prefix of `text` (plus an ellipsis) whose measured width fits `maxW`. */

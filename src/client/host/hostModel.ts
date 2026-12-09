@@ -29,6 +29,15 @@ export function sinceLastCall(lastCallAt: number | null, now: number): string {
   return lastCallAt === null ? '—' : formatElapsed(now - lastCallAt);
 }
 
+/** The Start-competition confirm: who goes first (sent out straight away) and, if any, who goes last. */
+export function startConfirmText(s: PublicSnapshot): string {
+  const teams = Object.values(s.teams);
+  const first = teams.find((t) => t.goesFirst);
+  const last = teams.find((t) => t.goesLast);
+  const who = first ? `${teamLabel(first.name).toUpperCase()} goes first and is sent out straight away.` : 'No team is set to go first.';
+  return `Start the competition? ${who}${last ? ` ${teamLabel(last.name).toUpperCase()} goes last.` : ''}`;
+}
+
 /** Verbatim copy (global constraints). */
 export function callConfirmText(t: { name: string; score: number }): string {
   return `This will call ${teamLabel(t.name).toUpperCase()} (${t.score} pts)`;
@@ -66,17 +75,22 @@ export function teamCountText(name: string, c: { online: number; total: number }
 export interface BoardRow {
   kind: 'playing' | 'departed';
   teamId: TeamId;
-  /** 1-based rank among playing teams; the departure order for departed teams. */
-  rank: number;
+  /** 1-based rank among playing teams (null for the goes-last team); the departure order for departed teams. */
+  rank: number | null;
   /** Team name, or `✅ {ordinal} {name}` once departed. */
   label: string;
+  /** The name column: `1. {name}`, `🏁 {name} · goes last` for the goes-last team, or the departed label. */
+  text: string;
   score: number;
   color: string;
   /** Connected players, e.g. "5/5". */
   count: string;
 }
 
-/** Playing teams in call order (shared/ranking.ts, as CALL NEXT TEAM), then departed teams in departure order. */
+/**
+ * Playing teams in call order (shared/ranking.ts, as CALL NEXT TEAM), so the goes-last team comes
+ * after the other playing teams, then departed teams in departure order.
+ */
 export function leaderboardRows(h: HostState): BoardRow[] {
   const s = h.snapshot;
   const count = (id: TeamId) => {
@@ -85,13 +99,16 @@ export function leaderboardRows(h: HostState): BoardRow[] {
   };
   const playing = rankPlayingTeams(s);
   const rows: BoardRow[] = playing.map((t, i) => ({
-    kind: 'playing', teamId: t.id, rank: i + 1, label: t.name, score: t.score, color: t.color, count: count(t.id),
+    kind: 'playing', teamId: t.id, rank: t.goesLast ? null : i + 1, label: t.name,
+    text: t.goesLast ? `🏁 ${t.name} · goes last` : `${i + 1}. ${t.name}`,
+    score: t.score, color: t.color, count: count(t.id),
   }));
   s.departures.forEach((id, i) => {
     const t = s.teams[id];
     if (!t) return;
     const n = t.departedOrder ?? i + 1;
-    rows.push({ kind: 'departed', teamId: id, rank: n, label: `✅ ${ordinal(n)} ${t.name}`, score: t.score, color: t.color, count: count(id) });
+    const label = `✅ ${ordinal(n)} ${t.name}`;
+    rows.push({ kind: 'departed', teamId: id, rank: n, label, text: label, score: t.score, color: t.color, count: count(id) });
   });
   return rows;
 }

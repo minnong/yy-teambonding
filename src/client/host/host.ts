@@ -8,7 +8,7 @@ import { add, button, el } from '../ui/dom';
 import type { HostAction } from '@shared/protocol';
 import type { TeamId } from '@shared/types';
 import {
-  budgetLevel, budgetText, buttonStates, callConfirmText, callTimerState, guardUntil, isLocked, leaderboardRows,
+  budgetLevel, budgetText, buttonStates, callConfirmText, callTimerState, guardUntil, isLocked, leaderboardRows, startConfirmText,
   MODAL_GUARD_MS, nextUpText, sinceLastCall, teamCountText, undoTarget, type ButtonStates, type Guard, type HostState,
 } from './hostModel';
 import { Heartbeat } from '../heartbeat';
@@ -265,9 +265,7 @@ function buildRun(): HTMLElement {
   });
   view.start = button('h-btn h-go', 'START COMPETITION', () => {
     if (!buttonStates(hs, locked()).start || !hs) return;
-    const first = Object.values(hs.snapshot.teams).find((t) => t.goesFirst);
-    const who = first ? `${teamLabel(first.name).toUpperCase()} goes first and is sent out straight away.` : 'No team is set to go first.';
-    confirmBox({ text: `Start the competition? ${who}`, ok: 'Start', onOk: () => send({ type: 'host.startCompetition' }) });
+    confirmBox({ text: startConfirmText(hs.snapshot), ok: 'Start', onOk: () => send({ type: 'host.startCompetition' }) });
   });
   view.quiz = button('h-btn', 'QUICK-FIRE QUIZ', () => { if (buttonStates(hs, locked()).quiz) send({ type: 'host.quizStart' }); });
   view.pause = button('h-btn', 'Pause', () => { if (buttonStates(hs, locked()).pause) send({ type: 'host.pause' }); });
@@ -384,7 +382,7 @@ function renderRun(b: ButtonStates): void {
     const li = el('li', `h-row h-row-${r.kind}`);
     li.style.setProperty('--c', r.color);
     li.dataset.team = r.teamId;
-    const name = el('span', 'h-row-name', r.kind === 'playing' ? `${r.rank}. ${r.label}` : r.label);
+    const name = el('span', 'h-row-name', r.text);
     const score = el('span', 'h-row-score', r.kind === 'playing' ? `${r.score} pts` : '');
     const count = el('span', 'h-row-count', r.count);
     count.title = 'Connected now / on the team';

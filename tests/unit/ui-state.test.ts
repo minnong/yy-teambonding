@@ -207,4 +207,33 @@ describe('leaderboard overlay rows', () => {
     expect(rows.map((r) => r.name)).toEqual(['Otter', 'Pixel', 'Comet']);
     expect(rows.every((r) => r.kind === 'team')).toBe(true);
   });
+  it('lists the goes-last team after the other playing teams as 🏁 {name} · goes last, never as leader while they play', () => {
+    const s = snap({
+      teams: {
+        otter: team('otter', { status: 'departed', departedOrder: 1, score: 5 }),
+        pixel: team('pixel', { score: 40 }),
+        maple: team('maple', { score: 300, goesLast: true }),
+        comet: team('comet', { score: 90 }),
+      },
+      teamOrder: ['otter', 'pixel', 'maple', 'comet'],
+      departures: ['otter'],
+    });
+    expect(leaderboardRows(s)).toEqual([
+      { kind: 'leader', rank: 1, name: 'Comet', score: 90, color: '#123456', text: '1 Comet' },
+      { kind: 'team', rank: 2, name: 'Pixel', score: 40, color: '#123456', text: '2 Pixel' },
+      { kind: 'team', rank: null, name: 'Maple', score: 300, color: '#123456', text: '🏁 Maple · goes last' },
+      { kind: 'departed', rank: null, name: 'Otter', score: 5, color: '#123456', text: '✅ 1ST Otter' },
+    ]);
+  });
+  it('the goes-last team leads once it is the only team playing (with points)', () => {
+    const s = snap({
+      teams: {
+        otter: team('otter', { status: 'departed', departedOrder: 1 }),
+        maple: team('maple', { score: 300, goesLast: true }),
+      },
+      teamOrder: ['otter', 'maple'],
+      departures: ['otter'],
+    });
+    expect(leaderboardRows(s)[0]).toMatchObject({ kind: 'leader', rank: null, text: '🏁 Maple · goes last' });
+  });
 });

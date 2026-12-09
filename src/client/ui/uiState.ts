@@ -212,11 +212,14 @@ export interface LeaderRow {
   text: string;
 }
 
-/** Same ranking as the wall board: playing teams by score (leader only with points), then departed in order. */
+/**
+ * Same ranking as the wall board: playing teams by score (leader only with points), the goes-last
+ * team after them as `🏁 {name} · goes last` (unranked), then departed in order.
+ */
 export function leaderboardRows(s: PublicSnapshot): LeaderRow[] {
   const rows: LeaderRow[] = rankPlaying(s).map((t, i) => ({
-    kind: i === 0 && t.score > 0 ? 'leader' : 'team', rank: i + 1, name: t.name, score: t.score, color: t.color,
-    text: `${i + 1} ${t.name}`,
+    kind: i === 0 && t.score > 0 ? 'leader' : 'team', rank: t.goesLast ? null : i + 1, name: t.name, score: t.score, color: t.color,
+    text: t.goesLast ? `🏁 ${t.name} · goes last` : `${i + 1} ${t.name}`,
   }));
   s.departures.forEach((id, i) => {
     const t = s.teams[id];
