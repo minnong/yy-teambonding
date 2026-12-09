@@ -445,7 +445,7 @@ describe('catchUp: what a (re)joining player needs beyond the snapshot', () => {
     place(s, 'p06', spawnFor(1, 0));
     run(s, { type: 'riddleSkip', playerId: 'p06' }, 3000);
     expect(catchUp(s, 'p06', ctx(4000))).toEqual([riddle(s, 'pixel')]);
-    expect(catchUp(s, 'p06', ctx(4000))[0]).toMatchObject({ index: 1, lockedUntil: 33000 });
+    expect(catchUp(s, 'p06', ctx(4000))[0]).toMatchObject({ index: 1, lockedUntil: 18000 });
     expect(catchUp(s, 'nobody', ctx(4000))).toEqual([]);
   });
 

@@ -167,9 +167,9 @@ describe('quiz after reconnect', () => {
 
 describe('riddle skip lock', () => {
   it('counts down from lockedUntil, then nothing', () => {
-    expect(skipLockText(30_000, 0)).toBe('30s');
-    expect(skipLockText(30_000, 29_500)).toBe('1s');
-    expect(skipLockText(30_000, 30_000)).toBeNull();
+    expect(skipLockText(15_000, 0)).toBe('15s');
+    expect(skipLockText(15_000, 14_500)).toBe('1s');
+    expect(skipLockText(15_000, 15_000)).toBeNull();
     expect(skipLockText(0, 10)).toBeNull();
   });
 });

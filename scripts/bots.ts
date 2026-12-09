@@ -11,7 +11,7 @@
 // Rate per bot: one `move` every 3–6 s, plus occasional icebreakers, emotes, riddle attempts (a
 // wrong answer, then skip) and random quiz answers. Departed teams and a paused room go quiet,
 // because the server ignores their moves and real phones would be back in a pocket.
-import { MESSAGE_BUDGET, PROXIMITY } from '../src/shared/constants';
+import { MESSAGE_BUDGET, PROXIMITY, RIDDLE_SKIP_LOCK_MS } from '../src/shared/constants';
 import { nearTable, randomOpenSpot, spawnFor } from '../src/shared/layout';
 import { positionAt } from '../src/shared/motion';
 import type { ClientMsg, PlayerWireAction, PublicSnapshot, ServerMsg } from '../src/shared/protocol';
@@ -240,13 +240,13 @@ class Bot {
     const me = posOf(this.id);
     if (this.card || now() < this.holdUntil) return; // standing still with a partner
 
-    // Riddle: walk to the table, try a wrong answer, then skip (locks the riddle for 30 s).
+    // Riddle: walk to the table, try a wrong answer, then skip (locks the riddle for RIDDLE_SKIP_LOCK_MS, 15 s).
     if (this.riddleStep === 'walking' && me) {
       if (nearTable(me, s.teamOrder.indexOf(this.team))) { this.act({ type: 'riddleAnswer', text: 'is it a teapot' }); this.riddleStep = 'answered'; return; }
     } else if (this.riddleStep === 'answered') {
       this.act({ type: 'riddleSkip' });
       this.riddleStep = 'none';
-      setTimeout(() => world.riddleBusy.delete(this.team), 30_000);
+      setTimeout(() => world.riddleBusy.delete(this.team), RIDDLE_SKIP_LOCK_MS);
       return;
     } else if (s.phase === 'competition' && this.riddle?.q && now() >= this.riddle.lockedUntil && !world.riddleBusy.has(this.team) && Math.random() < 0.04) {
       world.riddleBusy.add(this.team);
