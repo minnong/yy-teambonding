@@ -68,7 +68,7 @@ export class Room extends DurableObject<Env> {
     const saved = await this.ctx.storage.get<Persisted>('state');
     const counted = await this.ctx.storage.get<MsgCount>('msgCount');
     try {
-      this.game = saved ? restore(saved, now) : createState(this.content, now, Math.random);
+      this.game = saved ? restore(saved, this.content, now) : createState(this.content, now, Math.random);
     } catch (e) {
       // Never brick the room: keep the unreadable save for manual recovery and start fresh.
       console.error('room: could not restore saved state', e);

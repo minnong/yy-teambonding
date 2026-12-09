@@ -60,13 +60,33 @@ describe('goes last: state', () => {
     expect(Object.values(createState(base, 1000).teams).every((t) => t.goesLast === false)).toBe(true);
   });
 
-  it('restore backfills goesLast: false for a save from before it existed, and keeps a saved one', () => {
-    const s = competing();
+  /** A save from before goesLast existed: the same state with the field stripped from every team. */
+  const oldSave = (s: GameState): Persisted => {
     const saved = JSON.parse(JSON.stringify(persistable(s))) as Persisted;
-    expect(restore(structuredClone(saved), 9000).teams.maple!.goesLast).toBe(true);
     for (const t of Object.values(saved.teams)) delete (t as { goesLast?: boolean }).goesLast;
-    const back = restore(saved, 9000);
-    expect(Object.values(back.teams).every((t) => t.goesLast === false)).toBe(true);
+    return saved;
+  };
+
+  it('restore takes goesLast from content, so an old save (no Reset) still holds the team back', () => {
+    const s = competing();
+    s.teams.maple!.score = 500;
+    const back = restore(oldSave(s), content, 9000);
+    expect(back.teams.maple!.goesLast).toBe(true);
+    expect(Object.values(back.teams).filter((t) => t.goesLast).map((t) => t.id)).toEqual(['maple']);
+    expect(nextLeader(back)).toBe('pixel');
+    // content wins over the save both ways
+    const saved = JSON.parse(JSON.stringify(persistable(s))) as Persisted;
+    expect(restore(saved, base, 9000).teams.maple!.goesLast).toBe(false);
+  });
+
+  it('restore keeps a saved goesFirst and drops goesLast when content marks that same team goes-last', () => {
+    const s = createState(base, 1000);
+    expect(run(s, { type: 'host.setGoesFirst', teamId: 'maple' }, 1000).error).toBeUndefined(); // before goes-last existed
+    const back = restore(oldSave(s), content, 9000);
+    expect(back.teams.maple!.goesFirst).toBe(true);
+    expect(back.teams.maple!.goesLast).toBe(false);
+    expect(Object.values(back.teams).some((t) => t.goesFirst && t.goesLast)).toBe(false);
+    expect(back.teams.otter!.goesFirst).toBe(false);
   });
 
   it('the host cannot make the goes-last team go first', () => {
@@ -106,7 +126,10 @@ describe('goes last: nextLeader', () => {
 
   it('is the goes-last team once nobody else plays, and null once it has gone too', () => {
     const s = competing();
-    for (const id of ['pixel', 'comet', 'mango', 'koala', 'nova']) s.teams[id]!.status = 'departed';
+    s.teams.maple!.score = 500;
+    for (const id of ['pixel', 'comet', 'mango', 'koala']) s.teams[id]!.status = 'departed';
+    expect(nextLeader(s)).toBe('nova'); // nova on 0 still goes before maple on 500
+    s.teams.nova!.status = 'departed';
     expect(nextLeader(s)).toBe('maple');
     s.teams.maple!.status = 'departed';
     expect(nextLeader(s)).toBeNull();
@@ -126,6 +149,7 @@ describe('goes last: host.callNext', () => {
 
   it('refuses a stale expectedTeamId for the goes-last team after an undo brings another team back', () => {
     const s = competing();
+    s.teams.maple!.score = 500;
     for (let i = 0; i < 5; i++) expect(callNext(s, 2000 + i * 1000).error).toBeUndefined();
     expect(playing(s)).toEqual(['maple']);
     expect(nextLeader(s)).toBe('maple'); // the host opens the confirm for maple…
