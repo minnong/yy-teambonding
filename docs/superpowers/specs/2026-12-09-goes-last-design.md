@@ -27,9 +27,12 @@ Team 7 now gets the opposite: a fixed last slot (2:30). Teams 2–6 still leave 
   highlighted as the leader while another team is playing. Departed teams are listed as today.
   Host "Next up" follows `nextLeader`.
 - **Undo / pause / reset / double-tap guards:** unchanged.
-- **State:** `Team.goesLast` comes from content in `createState`. An older save without it restores
-  as `false` until the next Reset (a Reset is already required after any roster change).
-- **Host People panel:** no "goes last" control (content only, like the roster).
+- **State:** `Team.goesLast` comes from content in `createState`, and again in `restore` for every
+  team, so a save made before the flag existed (or with a forgotten Reset) still holds the right team
+  back. `goesFirst` keeps its saved value (the host can change it). If the save has the content's
+  goes-last team as `goesFirst`, that team keeps `goesFirst` and drops `goesLast`, so no team is both.
+- **Host People panel:** no "goes last" control (content only, like the roster). The "Goes first"
+  options leave out the goes-last team, and the server refuses it too.
 
 ## Slides
 - Plan: 2:00 Team 1 · 2:05–2:25 Teams 2–6 in score order · 2:30 Team 7 goes last.
