@@ -9,7 +9,7 @@ import type { IcebreakerCard, PublicSnapshot } from '@shared/protocol';
 import type { Player, Team } from '@shared/types';
 
 const team = (id: string, extra: Partial<Team> = {}): Team => ({
-  id, name: id[0]!.toUpperCase() + id.slice(1), color: '#123456', goesFirst: false, score: 0, scoreChangedAt: 0,
+  id, name: id[0]!.toUpperCase() + id.slice(1), color: '#123456', goesFirst: false, goesLast: false, score: 0, scoreChangedAt: 0,
   status: 'playing', departedOrder: null, riddleIndex: 0, riddleLockedUntil: 0, bossIndex: 0, bossDone: false, ...extra,
 });
 const player = (id: string, teamId: string, name = id): Player =>

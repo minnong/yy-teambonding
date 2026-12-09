@@ -155,6 +155,8 @@ const removePlayer: Handler<'host.removePlayer'> = (state, a) => {
 const setGoesFirst: Handler<'host.setGoesFirst'> = (state, a) => {
   if (state.phase !== 'warmup') return err(ONLY_WARMUP);
   if (!hasTeam(state, a.teamId)) return err(UNKNOWN_TEAM);
+  // Content validation forbids a team that goes both first and last; the host cannot make one either.
+  if (state.teams[a.teamId]!.goesLast) return err('That team goes last, so it cannot go first');
   for (const t of Object.values(state.teams)) t.goesFirst = t.id === a.teamId;
   return ok([], { persist: true, snapshot: true });
 };

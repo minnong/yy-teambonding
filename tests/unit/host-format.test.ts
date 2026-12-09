@@ -10,7 +10,7 @@ import type { PublicSnapshot } from '@shared/protocol';
 import type { Team } from '@shared/types';
 
 const team = (id: string, score: number, extra: Partial<Team> = {}): Team => ({
-  id, name: id[0]!.toUpperCase() + id.slice(1), color: '#fff', goesFirst: false, score, scoreChangedAt: 0,
+  id, name: id[0]!.toUpperCase() + id.slice(1), color: '#fff', goesFirst: false, goesLast: false, score, scoreChangedAt: 0,
   status: 'playing', departedOrder: null, riddleIndex: 0, riddleLockedUntil: 0, bossIndex: 0, bossDone: false, ...extra,
 });
 

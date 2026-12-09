@@ -17,6 +17,9 @@ export function validateContent(c: Content): string[] {
   }
   const first = c.teams.filter((t) => t.goesFirst).length;
   if (first !== 1) p.push(`exactly one team must have goesFirst (found ${first})`);
+  const last = c.teams.filter((t) => t.goesLast).length;
+  if (last > 1) p.push(`at most one team can have goesLast (found ${last})`);
+  for (const t of c.teams) if (t.goesFirst && t.goesLast) p.push(`team ${t.id} cannot have both goesFirst and goesLast`);
 
   const playerIds = new Set<string>();
   for (const pl of c.players) {

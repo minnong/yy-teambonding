@@ -25,8 +25,9 @@ const playingTeams = (state: GameState): TeamId[] => state.teamOrder.filter((id)
 
 /**
  * The team the next call would send out: highest score among playing teams, ties to the earliest
- * scoreChangedAt, then the lowest teamOrder index. Null outside the competition or when nobody
- * is left playing. The same ranking as every leaderboard (shared/ranking.ts).
+ * scoreChangedAt, then the lowest teamOrder index; the goes-last team only once no other team is
+ * playing. Null outside the competition or when nobody is left playing. The same call order as
+ * every leaderboard (shared/ranking.ts).
  */
 export function nextLeader(state: GameState): TeamId | null {
   if (state.phase !== 'competition') return null;

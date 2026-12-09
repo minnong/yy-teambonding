@@ -5,7 +5,7 @@ import type { PublicSnapshot } from '@shared/protocol';
 import type { Team } from '@shared/types';
 
 const team = (id: string, extra: Partial<Team> = {}): Team => ({
-  id, name: id, color: '#123456', goesFirst: false, score: 0, scoreChangedAt: 0, status: 'playing',
+  id, name: id, color: '#123456', goesFirst: false, goesLast: false, score: 0, scoreChangedAt: 0, status: 'playing',
   departedOrder: null, riddleIndex: 0, riddleLockedUntil: 0, bossIndex: 0, bossDone: false, ...extra,
 });
 const quiz = { q: 'Capital?', choices: ['A', 'B', 'C', 'D'], endsAt: 50_000 };
