@@ -4,9 +4,13 @@
 import type { PublicSnapshot } from '@shared/protocol';
 import { add, button, el } from './dom';
 import {
-  WRONG_TEXT, leaderboardRows, quizCountdown, quizExpired, skipLockText,
+  SKIP_LOCK_S, WRONG_TEXT, leaderboardRows, quizCountdown, quizExpired, skipLockText,
   type BossInfo, type QuizInfo, type RiddleInfo,
 } from './uiState';
+
+/** Riddles are shared per team; this line under the title says so (riddles only, not the boss). */
+export const TEAM_RIDDLE_TEXT = "Your team's riddle — anyone on your team can answer";
+export const SKIP_CONFIRM_TEXT = `Skip for your whole team? Everyone waits ${SKIP_LOCK_S} s.`;
 
 const TICK_MS = 250;
 
@@ -47,6 +51,7 @@ export interface RiddleModalOpts {
   /** True while a submit/skip is in flight: both buttons stay disabled (re-read every tick). */
   pending(): boolean;
   submit(text: string): void;
+  /** Sends the skip. Called only from "Skip for team" in the in-modal confirm, never from Skip itself. */
   skip(): void;
   onClose(): void;
 }
@@ -80,9 +85,20 @@ export function openRiddleModal(hud: HTMLElement, o: RiddleModalOpts): RiddleMod
   submit.type = 'submit';
   add(form, input, submit);
   const lock = el('p', 'lb-hint');
-  const skip = isBoss ? null : button('lb-secondary', 'Skip', () => o.skip());
-  add(l.box, header(isBoss ? 'Final boss' : 'Riddle', close), intro, q, form, err, lock);
-  if (skip) l.box.appendChild(skip);
+  // Skip moves the whole team on and locks the next riddle, so it asks first (inside the modal).
+  let confirming = false;
+  const skip = isBoss ? null : button('lb-secondary', 'Skip', () => { confirming = true; render(); });
+  const confirmBox = el('div', 'lb-skip-confirm');
+  const confirmYes = button('lb-primary', 'Skip for team', () => { confirming = false; o.skip(); render(); });
+  const confirmNo = button('lb-secondary', 'Cancel', () => { confirming = false; render(); });
+  const confirmRow = el('div', 'lb-skip-confirm-actions');
+  add(confirmRow, confirmYes, confirmNo);
+  add(confirmBox, el('p', 'lb-skip-confirm-text', SKIP_CONFIRM_TEXT), confirmRow);
+  confirmBox.hidden = true;
+  add(l.box, header(isBoss ? 'Final boss' : 'Riddle', close));
+  if (!isBoss) l.box.appendChild(el('p', 'lb-hint lb-team-riddle', TEAM_RIDDLE_TEXT));
+  add(l.box, intro, q, form, err, lock);
+  if (skip) add(l.box, skip, confirmBox);
   l.box.classList.toggle('lb-boss', isBoss);
 
   form.addEventListener('submit', (e) => {
@@ -97,7 +113,9 @@ export function openRiddleModal(hud: HTMLElement, o: RiddleModalOpts): RiddleMod
   const render = () => {
     const r = o.get();
     if (!r) { q.textContent = 'Loading…'; form.hidden = true; return; }
-    if (r.index !== shownIndex) { shownIndex = r.index; input.value = ''; err.textContent = ''; }
+    // A new question (a teammate solved or skipped it) also drops an open skip confirm, so it can
+    // never skip a riddle nobody has read yet.
+    if (r.index !== shownIndex) { shownIndex = r.index; input.value = ''; err.textContent = ''; confirming = false; }
     const boss = isBoss ? (r as BossInfo) : null;
     intro.hidden = !boss?.intro;
     intro.textContent = boss?.intro ?? '';
@@ -106,6 +124,7 @@ export function openRiddleModal(hud: HTMLElement, o: RiddleModalOpts): RiddleMod
       form.hidden = true;
       lock.hidden = true;
       if (skip) skip.hidden = true;
+      confirmBox.hidden = true;
       return;
     }
     q.textContent = r.q;
@@ -115,11 +134,14 @@ export function openRiddleModal(hud: HTMLElement, o: RiddleModalOpts): RiddleMod
     submit.disabled = !!locked || busy;
     lock.hidden = !locked;
     lock.textContent = locked ? `Skipped! This riddle unlocks in ${locked}` : '';
+    if (locked) confirming = false;
     if (skip) {
-      skip.hidden = false;
+      skip.hidden = confirming;
       skip.disabled = !!locked || busy;
       skip.textContent = locked ? `Skip (${locked})` : 'Skip';
     }
+    confirmBox.hidden = !confirming;
+    confirmYes.disabled = busy;
   };
   const timer = setInterval(render, TICK_MS); // display only: never sends
   render();
