@@ -110,7 +110,7 @@ export function mountRoomUi(net: Net, me: Me, room: RoomApi, store: UiStore, ini
     tableBtn.textContent = kind === 'boss' ? '💀 Final boss' : kind === 'locked' ? lockedPillText(snap.startsAt) : '🧩 Riddle';
     tableBtn.classList.toggle('lb-boss', kind === 'boss');
     // Warm-up: a greyed, non-clickable pill in the Riddle button's place.
-    tableBtn.classList.toggle('lb-locked', kind === 'locked');
+    tableBtn.classList.toggle('lb-table-locked', kind === 'locked');
     tableBtn.disabled = kind === 'locked';
     // An open modal closes if it no longer applies (paused, team left, boss started or beaten).
     // Proximity alone does not close it: the field keeps what was typed.
