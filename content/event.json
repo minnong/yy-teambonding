@@ -71,7 +71,7 @@
     },
     {
       "id": "p06",
-      "name": "Linjuan",
+      "name": "Anliang",
       "teamId": "pixel"
     },
     {
@@ -81,47 +81,47 @@
     },
     {
       "id": "p08",
-      "name": "Player 2",
+      "name": "Josephine",
       "teamId": "pixel"
     },
     {
       "id": "p09",
+      "name": "Player 2",
+      "teamId": "pixel"
+    },
+    {
+      "id": "p10",
       "name": "Edwin",
       "teamId": "comet"
     },
     {
-      "id": "p10",
-      "name": "Aaron",
-      "teamId": "comet"
-    },
-    {
       "id": "p11",
-      "name": "Joanna",
+      "name": "Kahchee",
       "teamId": "comet"
     },
     {
       "id": "p12",
-      "name": "Hari",
+      "name": "Joanna",
       "teamId": "comet"
     },
     {
       "id": "p13",
-      "name": "Player 3",
+      "name": "Hari",
       "teamId": "comet"
     },
     {
       "id": "p14",
+      "name": "Player 3",
+      "teamId": "comet"
+    },
+    {
+      "id": "p15",
       "name": "Adi",
       "teamId": "mango"
     },
     {
-      "id": "p15",
-      "name": "Waihong",
-      "teamId": "mango"
-    },
-    {
       "id": "p16",
-      "name": "Josephine",
+      "name": "Waihong",
       "teamId": "mango"
     },
     {
@@ -186,7 +186,7 @@
     },
     {
       "id": "p29",
-      "name": "Kahchee",
+      "name": "Aaron",
       "teamId": "maple"
     },
     {
@@ -196,7 +196,7 @@
     },
     {
       "id": "p31",
-      "name": "Anliang",
+      "name": "Linjuan",
       "teamId": "maple"
     },
     {
