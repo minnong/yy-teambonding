@@ -17,6 +17,7 @@ It runs on Cloudflare (free plan). The room keeps names, avatars and scores unti
 Edit `content/event.json`:
 
 - `teams`: each has an `id`, a `name` and a `color` (hex). Exactly one team must have `"goesFirst": true`.
+  - At most one team may have `"goesLast": true` (it can't also go first). That team plays and scores as normal, but CALL NEXT TEAM never sends it out while another team is still playing, so it always leaves last (and gets the final boss). The real roster has Team 7 (`maple`) going last. The host page cannot change it. Like any roster change, it only takes effect after a Reset.
 - `players`: each has an `id` (unique), a `name` and a `teamId` that matches a team.
 
 ```json
@@ -87,6 +88,7 @@ All buttons are on the Run tab unless noted. Tabs: Run, Scores, People, QR.
 Other things to know:
 
 - "Reconnecting..." at the top of the host page means the connection dropped. The buttons are disabled until it is back (a few seconds). Nothing is lost.
+- The goes-last team (Team 7, marked 🏁) is never "Next up" while any other team is playing, even when it has the most points. Every leaderboard lists it after the others as "🏁 Team 7 · goes last". It is called last.
 - The last team left gets a "final boss" puzzle. Call them when the next activity is ready, whether or not they finished it.
 - Each button ignores very quick double taps on purpose.
 

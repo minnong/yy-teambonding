@@ -40,7 +40,8 @@
       "id": "maple",
       "name": "Team 7",
       "color": "#B33A2B",
-      "goesFirst": false
+      "goesFirst": false,
+      "goesLast": true
     }
   ],
   "players": [
