@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   bannerPlan, bossActive, canIcebreak, cardView, celebrateView, closedToast, leaderboardRows,
   quizCountdown, quizExpired, quizResultText, quizSecondsLeft, quizToShow, sheetTarget, skipLockText,
-  tableButton, quizKey,
+  tableButton, quizKey, riddleToast,
 } from '../../src/client/ui/uiState';
 import type { BossInfo } from '../../src/client/ui/uiState';
 import type { IcebreakerCard, PublicSnapshot } from '@shared/protocol';
@@ -60,6 +60,20 @@ describe('riddle / boss button', () => {
     expect(tableButton(bossSnap(), 'me', true, { ...bossQ, done: true })).toBe('riddle');
     expect(tableButton(bossSnap(), 'me', true, null)).toBe('riddle');
     expect(tableButton(snap(), 'me', true, bossQ)).toBe('riddle');
+  });
+});
+
+describe('riddle toast for teammates', () => {
+  const nameOf = (id: string) => ({ bo: 'Bo', cy: 'Cy' })[id] ?? 'Someone';
+  it('names the teammate who solved or skipped', () => {
+    expect(riddleToast({ by: 'cy', how: 'solved' }, 'me', nameOf)).toBe('Cy solved the riddle! +30');
+    expect(riddleToast({ by: 'cy', how: 'skipped' }, 'me', nameOf)).toBe('Cy skipped the riddle — next one in 15 s');
+  });
+  it('is silent for the player who did it and for riddles without a by (catch-up, start, undo)', () => {
+    expect(riddleToast({ by: 'me', how: 'solved' }, 'me', nameOf)).toBeNull();
+    expect(riddleToast({ by: 'me', how: 'skipped' }, 'me', nameOf)).toBeNull();
+    expect(riddleToast({}, 'me', nameOf)).toBeNull();
+    expect(riddleToast({ how: 'solved' }, 'me', nameOf)).toBeNull();
   });
 });
 

@@ -1,7 +1,8 @@
 // Pure view rules for the in-room HUD: which buttons show, the icebreaker card's state, quiz and
 // riddle countdowns, banners and leaderboard rows. No DOM, no Net: unit-tested in Node.
+import { POINTS, RIDDLE_SKIP_LOCK_MS } from '@shared/constants';
 import { ordinal } from '@shared/ordinal';
-import type { IcebreakerCard, IcebreakerClosedReason, PublicSnapshot } from '@shared/protocol';
+import type { IcebreakerCard, IcebreakerClosedReason, PublicSnapshot, RiddleHow } from '@shared/protocol';
 import type { PlayerId, TeamId } from '@shared/types';
 import { rankPlaying } from '../room/leaderboard';
 
@@ -128,6 +129,20 @@ export function quizResultText(choices: readonly string[] | null, correct: numbe
 /** Remaining skip lockout as `12s`, or null when the riddle is unlocked. */
 export function skipLockText(lockedUntil: number, now: number): string | null {
   return now < lockedUntil ? quizCountdown(lockedUntil, now) : null;
+}
+
+/** Whole seconds of the skip lockout, for copy ("15 s"). */
+export const SKIP_LOCK_S = Math.round(RIDDLE_SKIP_LOCK_MS / 1000);
+
+/**
+ * Toast for teammates when the shared riddle moved on: who solved or skipped it. Null for the
+ * player who did it, and for riddles that carry no `by` (catch-up after welcome, start, undo).
+ */
+export function riddleToast(m: { by?: PlayerId; how?: RiddleHow }, me: PlayerId, nameOf: (id: PlayerId) => string): string | null {
+  if (!m.by || m.by === me) return null;
+  if (m.how === 'solved') return `${nameOf(m.by)} solved the riddle! +${POINTS.riddle}`;
+  if (m.how === 'skipped') return `${nameOf(m.by)} skipped the riddle — next one in ${SKIP_LOCK_S} s`;
+  return null;
 }
 
 export type BannerPlan = { kind: 'clear' } | { kind: 'sticky'; text: string } | { kind: 'timed'; text: string; ms: number };

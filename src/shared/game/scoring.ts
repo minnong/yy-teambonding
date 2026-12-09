@@ -1,6 +1,6 @@
 // Scoring activities: icebreakers, collectibles, riddles, the quiz, host score adjustment and tick.
 import type { GameState, Icebreaker, PlayerId, TeamId } from '../types';
-import type { IcebreakerCard, ServerMsg } from '../protocol';
+import type { IcebreakerCard, RiddleHow, ServerMsg } from '../protocol';
 import {
   COLLECTIBLE_MAX_MS, COLLECTIBLE_MIN_MS, MAX_COLLECTIBLES, POINTS, PROXIMITY, QUIZ_MS,
   RIDDLE_SKIP_LOCK_MS, TILE,
@@ -136,14 +136,15 @@ function riddleTeam(state: GameState, playerId: PlayerId, ctx: Ctx): TeamId | { 
   return p.teamId;
 }
 
-/** A team's current riddle (q is null once the pool is exhausted). */
-export function riddleState(state: GameState, teamId: TeamId, ctx: Ctx): ServerMsg {
+/** A team's current riddle (q is null once the pool is exhausted). No `by`/`how`: used for catch-up and start/undo. */
+export function riddleState(state: GameState, teamId: TeamId, ctx: Ctx): Extract<ServerMsg, { type: 'riddle' }> {
   const t = state.teams[teamId]!;
   return { type: 'riddle', index: t.riddleIndex, q: ctx.content.riddles[t.riddleIndex]?.q ?? null, lockedUntil: t.riddleLockedUntil };
 }
 
-const riddleMsg = (state: GameState, teamId: TeamId, ctx: Ctx): Outbound =>
-  ({ to: { team: teamId }, msg: riddleState(state, teamId, ctx) });
+/** The team's next riddle after `by` solved or skipped the previous one. */
+const riddleMsg = (state: GameState, teamId: TeamId, ctx: Ctx, by: PlayerId, how: RiddleHow): Outbound =>
+  ({ to: { team: teamId }, msg: { ...riddleState(state, teamId, ctx), by, how } });
 
 const riddleAnswer: Handler<'riddleAnswer'> = (state, a, ctx) => {
   const teamId = riddleTeam(state, a.playerId, ctx);
@@ -153,7 +154,7 @@ const riddleAnswer: Handler<'riddleAnswer'> = (state, a, ctx) => {
   if (!matchesAnswer(a.text, ctx.content.riddles[t.riddleIndex]!.answers)) return err('Not quite, try again!');
   const out = addPoints(state, teamId, POINTS.riddle, 'riddle', ctx.now);
   t.riddleIndex++;
-  out.push(riddleMsg(state, teamId, ctx));
+  out.push(riddleMsg(state, teamId, ctx, a.playerId, 'solved'));
   return ok(out, { persist: true, snapshot: true });
 };
 
@@ -163,7 +164,7 @@ const riddleSkip: Handler<'riddleSkip'> = (state, a, ctx) => {
   const t = state.teams[teamId]!;
   t.riddleIndex++;
   t.riddleLockedUntil = ctx.now + RIDDLE_SKIP_LOCK_MS;
-  return ok([riddleMsg(state, teamId, ctx)], { persist: true, snapshot: true });
+  return ok([riddleMsg(state, teamId, ctx, a.playerId, 'skipped')], { persist: true, snapshot: true });
 };
 
 // ---------- quiz ----------

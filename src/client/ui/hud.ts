@@ -20,7 +20,7 @@ import {
 } from './modals';
 import {
   EMOTE_EMOJI, PAUSED_TEXT, PENDING_MS, PendingGuard, WRONG_TEXT, canIcebreak, cardView, celebrateView,
-  closedToast, quizKey, quizResultText, quizStillOpen, quizToShow, sheetTarget, tableButton, teamOf,
+  closedToast, quizKey, quizResultText, quizStillOpen, quizToShow, riddleToast, sheetTarget, tableButton, teamOf,
   youreUpMissed,
 } from './uiState';
 import { moveHeldText } from '../room/moveThrottle';
@@ -329,7 +329,14 @@ export function mountRoomUi(net: Net, me: Me, room: RoomApi, store: UiStore, ini
     }
     renderCard();
   });
-  on('riddle', () => { guard.clear(RIDDLE); riddle?.update(); renderTable(); });
+  on('riddle', (m) => {
+    guard.clear(RIDDLE);
+    riddle?.update();
+    renderTable();
+    // The riddle is shared: tell the rest of the team who moved it on.
+    const t = riddleToast(m, myId, nameOf);
+    if (t) banners.toast(t);
+  });
   on('boss', () => { guard.clear(RIDDLE); riddle?.update(); renderTable(); });
   on('quiz', (m) => {
     if (snap.teams[teamOf(snap, myId) ?? '']?.status !== 'playing') return;

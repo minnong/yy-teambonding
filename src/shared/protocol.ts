@@ -76,6 +76,8 @@ export interface IcebreakerCard {
   id: string; a: PlayerId; b: PlayerId; prompt: string; answeredBy: PlayerId | null;
 }
 export type IcebreakerClosedReason = 'left' | 'departed' | 'cancelled' | 'done';
+/** Why a team's riddle moved on: someone answered it, or someone skipped it. */
+export type RiddleHow = 'solved' | 'skipped';
 
 export type ServerMsg =
   // session
@@ -91,7 +93,11 @@ export type ServerMsg =
   | { type: 'banner'; text: string }
   // activities
   | { type: 'icebreaker'; card: IcebreakerCard | null; closedReason?: IcebreakerClosedReason }
-  | { type: 'riddle'; index: number; q: string | null; lockedUntil: number }
+  /**
+   * `by` / `how` are set only when the riddle moved on because of a teammate's answer or skip, so
+   * the rest of the team can be told who did it. Catch-up and start/undo riddles carry neither.
+   */
+  | { type: 'riddle'; index: number; q: string | null; lockedUntil: number; by?: PlayerId; how?: RiddleHow }
   /** `intro` (content.boss.intro) comes with an active step 0. */
   | { type: 'boss'; index: number; q: string | null; done: boolean; intro?: string }
   | { type: 'quiz'; q: string; choices: string[]; endsAt: number }
