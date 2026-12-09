@@ -46,132 +46,132 @@
   "players": [
     {
       "id": "p01",
-      "name": "Jordan",
+      "name": "Weijie",
       "teamId": "otter"
     },
     {
       "id": "p02",
-      "name": "Yuxuan",
+      "name": "Tony",
       "teamId": "otter"
     },
     {
       "id": "p03",
-      "name": "Weixuan",
+      "name": "Ray",
       "teamId": "otter"
     },
     {
       "id": "p04",
-      "name": "Player 1",
+      "name": "Adrian",
       "teamId": "otter"
     },
     {
       "id": "p05",
-      "name": "Minn",
-      "teamId": "pixel"
+      "name": "Player 1",
+      "teamId": "otter"
     },
     {
       "id": "p06",
-      "name": "Anliang",
+      "name": "Ciara",
       "teamId": "pixel"
     },
     {
       "id": "p07",
-      "name": "Chian Hao",
+      "name": "Aaron",
       "teamId": "pixel"
     },
     {
       "id": "p08",
-      "name": "Josephine",
+      "name": "Deepu",
       "teamId": "pixel"
     },
     {
       "id": "p09",
-      "name": "Player 2",
+      "name": "Linjuan",
       "teamId": "pixel"
     },
     {
       "id": "p10",
+      "name": "Player 2",
+      "teamId": "pixel"
+    },
+    {
+      "id": "p11",
       "name": "Edwin",
       "teamId": "comet"
     },
     {
-      "id": "p11",
+      "id": "p12",
       "name": "Kahchee",
       "teamId": "comet"
     },
     {
-      "id": "p12",
+      "id": "p13",
       "name": "Joanna",
       "teamId": "comet"
     },
     {
-      "id": "p13",
+      "id": "p14",
       "name": "Hari",
       "teamId": "comet"
     },
     {
-      "id": "p14",
+      "id": "p15",
       "name": "Player 3",
       "teamId": "comet"
     },
     {
-      "id": "p15",
+      "id": "p16",
       "name": "Adi",
       "teamId": "mango"
     },
     {
-      "id": "p16",
+      "id": "p17",
       "name": "Waihong",
       "teamId": "mango"
     },
     {
-      "id": "p17",
+      "id": "p18",
       "name": "Zheng Yu",
       "teamId": "mango"
     },
     {
-      "id": "p18",
+      "id": "p19",
       "name": "Player 4",
       "teamId": "mango"
     },
     {
-      "id": "p19",
+      "id": "p20",
       "name": "Chuankai",
       "teamId": "koala"
     },
     {
-      "id": "p20",
+      "id": "p21",
       "name": "Keming",
       "teamId": "koala"
     },
     {
-      "id": "p21",
+      "id": "p22",
       "name": "Tommi",
       "teamId": "koala"
     },
     {
-      "id": "p22",
+      "id": "p23",
       "name": "Player 5",
       "teamId": "koala"
     },
     {
-      "id": "p23",
-      "name": "Weijie",
-      "teamId": "nova"
-    },
-    {
       "id": "p24",
-      "name": "Tony",
+      "name": "Jordan",
       "teamId": "nova"
     },
     {
       "id": "p25",
-      "name": "Ray",
+      "name": "Yuxuan",
       "teamId": "nova"
     },
     {
       "id": "p26",
-      "name": "Adrian",
+      "name": "Weixuan",
       "teamId": "nova"
     },
     {
@@ -181,22 +181,22 @@
     },
     {
       "id": "p28",
-      "name": "Ciara",
+      "name": "Minn",
       "teamId": "maple"
     },
     {
       "id": "p29",
-      "name": "Aaron",
+      "name": "Anliang",
       "teamId": "maple"
     },
     {
       "id": "p30",
-      "name": "Deepu",
+      "name": "Chian Hao",
       "teamId": "maple"
     },
     {
       "id": "p31",
-      "name": "Linjuan",
+      "name": "Josephine",
       "teamId": "maple"
     },
     {
