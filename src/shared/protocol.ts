@@ -67,6 +67,8 @@ export interface PublicSnapshot {
   lastCallAt: number | null;
   /** The active quiz question without its correct index or anyone's answers. */
   quizActive: { q: string; choices: string[]; endsAt: number } | null;
+  /** content.startsAt when set (e.g. "2pm"), for the warm-up "Riddles unlock at" pill. Not secret. */
+  startsAt?: string;
   serverNow: number;
 }
 

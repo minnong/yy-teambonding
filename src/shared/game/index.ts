@@ -53,6 +53,7 @@ export function publicSnapshot(state: GameState, ctx: Ctx): PublicSnapshot {
     departures: state.departures,
     lastCallAt: state.lastCallAt,
     quizActive: state.quiz && q ? { q: q.q, choices: q.choices, endsAt: state.quiz.endsAt } : null,
+    ...(ctx.content.startsAt !== undefined ? { startsAt: ctx.content.startsAt } : {}),
     serverNow: ctx.now,
   });
 }

@@ -30,12 +30,24 @@ export function bossActive(s: PublicSnapshot, teamId: TeamId | undefined, boss: 
   return left.length === 1 && left[0] === teamId && !s.teams[teamId]!.bossDone && !!boss && !boss.done && boss.q !== null;
 }
 
-/** The table button: Riddle at my own table during an unpaused competition, Final boss while the boss is on. */
-export function tableButton(s: PublicSnapshot, me: PlayerId, nearOwnTable: boolean, boss: BossInfo | null): 'riddle' | 'boss' | null {
+export type TableButton = 'riddle' | 'boss' | 'locked' | null;
+
+/**
+ * The table button at my own table: Riddle during an unpaused competition while my team plays,
+ * Final boss while the boss is on, and a non-clickable "locked" pill during an unpaused warm-up
+ * (so a missing Riddle button does not look like a bug). Null away from my table or while paused.
+ */
+export function tableButton(s: PublicSnapshot, me: PlayerId, nearOwnTable: boolean, boss: BossInfo | null): TableButton {
   const t = teamOf(s, me);
-  if (!nearOwnTable || s.phase !== 'competition' || s.paused || !playing(s, t)) return null;
+  if (!nearOwnTable || s.paused || !playing(s, t)) return null;
+  if (s.phase === 'warmup') return 'locked';
+  if (s.phase !== 'competition') return null;
   return bossActive(s, t, boss) ? 'boss' : 'riddle';
 }
+
+/** The warm-up pill in the Riddle button's place. */
+export const lockedPillText = (startsAt: string | undefined): string =>
+  startsAt ? `🧩 Riddles unlock at ${startsAt}` : '🧩 Riddles unlock when the game starts';
 
 /** Who the proximity sheet is about: the tapped (pinned) player while still near, else the nearest. */
 export function sheetTarget(near: readonly PlayerId[], pinned: PlayerId | null): PlayerId | null {

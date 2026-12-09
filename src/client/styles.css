@@ -57,6 +57,7 @@ h1{margin:0;font-size:22px;line-height:32px;text-align:center}
 .lb-x{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:rgba(255,255,255,.08);font-size:18px}
 .lb-table-btn{position:absolute;right:var(--sr);bottom:var(--sb);min-height:52px;padding:0 18px;border-radius:26px;background:#ffe066;color:#1a1a2e;font-size:17px;font-weight:800;z-index:115;box-shadow:0 3px 12px rgba(0,0,0,.4);animation:lb-pop .25s ease-out}
 .lb-table-btn.lb-boss{background:#b3205f;color:#fff}
+.lb-table-btn.lb-locked{max-width:190px;min-height:44px;padding:6px 14px;border-radius:22px;background:#4a4a63;color:#d4d4e4;font-size:14px;font-weight:700;line-height:1.25;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:default}
 .lb-hud.lb-sheet-open .lb-table-btn,.lb-hud.lb-card-open .lb-table-btn{bottom:calc(var(--sb) + 196px)}
 @keyframes lb-pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 .lb-sheet{position:absolute;left:var(--sl);bottom:var(--sb);max-width:calc(100% - var(--sl) - var(--sr) - 150px);z-index:110}

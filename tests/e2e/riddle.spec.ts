@@ -4,6 +4,15 @@ import { hostSocket, joinAsNewcomer, resetRoom, TEAM } from './helpers';
 
 test.beforeEach(async ({ baseURL }) => { await resetRoom(baseURL!); });
 
+test('riddle: in warm-up my own table shows a greyed "Riddles unlock at" pill that does nothing', async ({ page }) => {
+  await joinAsNewcomer(page, 'E2E Early', TEAM.pixel);
+  const pill = page.locator('.lb-table-btn');
+  await expect(pill).toHaveText(/^🧩 Riddles unlock (at .+|when the game starts)$/);
+  await expect(pill).toBeDisabled();
+  await pill.click({ force: true });
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
 test('riddle: Skip asks for confirmation, Cancel does not skip, Skip for team does', async ({ page, baseURL }) => {
   const skips: number[] = [];
   page.on('websocket', (ws) => ws.on('framesent', (f) => {

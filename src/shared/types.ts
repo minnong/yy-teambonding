@@ -34,7 +34,8 @@ export interface GameState {
   // runtime only, never persisted:
   motions: Record<PlayerId, Motion>; online: Record<PlayerId, boolean>; lastTickAt: number;
 }
-export interface Content { teams: { id: TeamId; name: string; color: string; goesFirst?: boolean; goesLast?: boolean }[];
+/** `startsAt` (optional, at most 20 chars, e.g. "2pm") is shown in warm-up: "🧩 Riddles unlock at 2pm". */
+export interface Content { startsAt?: string; teams: { id: TeamId; name: string; color: string; goesFirst?: boolean; goesLast?: boolean }[];
   players: { id: PlayerId; name: string; teamId: TeamId }[];
   icebreakers: string[]; riddles: { q: string; answers: string[] }[];
   quiz: { q: string; choices: string[]; correct: number }[];

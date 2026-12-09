@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   bannerPlan, bossActive, canIcebreak, cardView, celebrateView, closedToast, leaderboardRows,
   quizCountdown, quizExpired, quizResultText, quizSecondsLeft, quizToShow, sheetTarget, skipLockText,
-  tableButton, quizKey, riddleToast,
+  tableButton, quizKey, riddleToast, lockedPillText,
 } from '../../src/client/ui/uiState';
 import type { BossInfo } from '../../src/client/ui/uiState';
 import type { IcebreakerCard, PublicSnapshot } from '@shared/protocol';
@@ -43,11 +43,23 @@ describe('riddle / boss button', () => {
   });
   it('is hidden away from my table, in warm-up, while paused, or after my team left', () => {
     expect(tableButton(snap(), 'me', false, null)).toBeNull();
-    expect(tableButton(snap({ phase: 'warmup' }), 'me', true, null)).toBeNull();
     expect(tableButton(snap({ paused: true }), 'me', true, null)).toBeNull();
     const gone = snap({ teams: { ...snap().teams, pixel: team('pixel', { status: 'departed', departedOrder: 1 }) } });
     expect(tableButton(gone, 'me', true, null)).toBeNull();
     expect(tableButton(snap(), 'ghost', true, null)).toBeNull();
+  });
+  it('is a locked pill in warm-up at my own table, hidden away from it, while paused, or for a stranger', () => {
+    const warm = snap({ phase: 'warmup' });
+    expect(tableButton(warm, 'me', true, null)).toBe('locked');
+    expect(tableButton(warm, 'me', false, null)).toBeNull();
+    expect(tableButton(snap({ phase: 'warmup', paused: true }), 'me', true, null)).toBeNull();
+    expect(tableButton(warm, 'ghost', true, null)).toBeNull();
+    // never in competition: the real button takes over
+    expect(tableButton(snap(), 'me', true, null)).toBe('riddle');
+  });
+  it('locked pill says when riddles start, or falls back without a startsAt', () => {
+    expect(lockedPillText('2pm')).toBe('🧩 Riddles unlock at 2pm');
+    expect(lockedPillText(undefined)).toBe('🧩 Riddles unlock when the game starts');
   });
   it('becomes Final boss when my team is the sole playing team, not done, and the boss has a q', () => {
     expect(bossActive(bossSnap(), 'pixel', bossQ)).toBe(true);

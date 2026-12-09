@@ -444,6 +444,14 @@ describe('game core: dispatcher, snapshot and persistence', () => {
     expect(s.teams.pixel!.score).toBe(0);
   });
 
+  it('publicSnapshot carries content.startsAt only when the content has one', () => {
+    const s = room();
+    // the test fixture has no startsAt: the key is absent, not undefined
+    expect(Object.hasOwn(publicSnapshot(s, ctx(1000)), 'startsAt')).toBe(false);
+    const withTime: Ctx = { now: 1000, rng: () => 0.5, content: { ...content, startsAt: '2pm' } };
+    expect(publicSnapshot(s, withTime).startsAt).toBe('2pm');
+  });
+
   it('restore clears icebreakers so nobody is stuck "Already in an icebreaker" after a restart', () => {
     const s = room();
     run(s, { type: 'host.startCompetition' }, 2000);
