@@ -11,6 +11,8 @@ export const MOVE_WINDOW_MAX = 20;
 export class MoveThrottle {
   private sent: number[] = [];
   private pending: Vec | null = null;
+  /** True when the server runs without message caps: no gap, no per-minute cap. */
+  unlimited: () => boolean = () => false;
 
   constructor(
     private readonly gapMs = MOVE_MIN_GAP_MS,
@@ -20,6 +22,7 @@ export class MoveThrottle {
 
   /** Earliest time the next move may be sent, never before `notBefore` (the shared act budget, R28). */
   private allowedAt(notBefore = -Infinity): number {
+    if (this.unlimited()) return notBefore;
     const lastSent = this.sent.at(-1);
     const byGap = lastSent === undefined ? -Infinity : lastSent + this.gapMs;
     const byWindow = this.sent.length >= this.maxPerWindow ? this.sent[this.sent.length - this.maxPerWindow]! + this.windowMs : -Infinity;

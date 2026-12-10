@@ -444,12 +444,20 @@ describe('game core: dispatcher, snapshot and persistence', () => {
     expect(s.teams.pixel!.score).toBe(0);
   });
 
+  it('publicSnapshot carries content.startsAt only when the content has one', () => {
+    const s = room();
+    // the test fixture has no startsAt: the key is absent, not undefined
+    expect(Object.hasOwn(publicSnapshot(s, ctx(1000)), 'startsAt')).toBe(false);
+    const withTime: Ctx = { now: 1000, rng: () => 0.5, content: { ...content, startsAt: '2pm' } };
+    expect(publicSnapshot(s, withTime).startsAt).toBe('2pm');
+  });
+
   it('restore clears icebreakers so nobody is stuck "Already in an icebreaker" after a restart', () => {
     const s = room();
     run(s, { type: 'host.startCompetition' }, 2000);
     s.icebreakers['ib-0'] = { id: 'ib-0', a: 'p06', b: 'p11', prompt: 0, answeredBy: 'p06' };
     s.promptCursor = 1;
-    const back = restore(JSON.parse(JSON.stringify(persistable(s))), 9000);
+    const back = restore(JSON.parse(JSON.stringify(persistable(s))), content, 9000);
     expect(back.icebreakers).toEqual({});
     expect(back.promptCursor).toBe(1); // ids stay unique
     expect(back.callTimes).toEqual([2000]);
@@ -461,18 +469,18 @@ describe('game core: dispatcher, snapshot and persistence', () => {
     run(s, { type: 'host.callNext', expectedTeamId: 'pixel' }, 5000);
     run(s, { type: 'host.callNext', expectedTeamId: 'comet' }, 8000);
     const { callTimes: _c, ...old } = persistable(s);
-    const back = restore(old as Persisted, 9000);
+    const back = restore(old as Persisted, content, 9000);
     expect(back.callTimes).toEqual([2000, 2000, 8000]);
   });
 
   it('restore backfills an epoch for a save from before epochs existed, and keeps a saved one', () => {
     const s = room();
     const { epoch: _e, ...old } = persistable(s);
-    const back = restore(old as Persisted, 9000);
+    const back = restore(old as Persisted, content, 9000);
     expect(typeof back.epoch).toBe('string');
     expect(back.epoch.length).toBeGreaterThan(0);
     expect(back.epoch).not.toBe(s.epoch);
-    expect(restore(JSON.parse(JSON.stringify(persistable(s))), 9000).epoch).toBe(s.epoch);
+    expect(restore(JSON.parse(JSON.stringify(persistable(s))), content, 9000).epoch).toBe(s.epoch);
   });
 
   it('persistable+restore round-trips everything except motions/online', () => {
@@ -488,7 +496,7 @@ describe('game core: dispatcher, snapshot and persistence', () => {
     expect('motions' in saved).toBe(false);
     expect('online' in saved).toBe(false);
     expect('lastTickAt' in saved).toBe(false);
-    const back = restore(JSON.parse(JSON.stringify(saved)), 9000);
+    const back = restore(JSON.parse(JSON.stringify(saved)), content, 9000);
     expect(back.motions).toEqual({});
     expect(back.online).toEqual({});
     expect(back.lastTickAt).toBe(9000);

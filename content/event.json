@@ -1,4 +1,5 @@
 {
+  "startsAt": "2pm",
   "teams": [
     {
       "id": "otter",
@@ -40,168 +41,184 @@
       "id": "maple",
       "name": "Team 7",
       "color": "#B33A2B",
-      "goesFirst": false
+      "goesFirst": false,
+      "goesLast": true
     }
   ],
   "players": [
     {
       "id": "p01",
-      "name": "Jordan",
+      "name": "Wei Jie",
       "teamId": "otter"
     },
     {
       "id": "p02",
-      "name": "Yuxuan",
+      "name": "Tony",
       "teamId": "otter"
     },
     {
       "id": "p03",
-      "name": "Weixuan",
+      "name": "Ray",
       "teamId": "otter"
     },
     {
       "id": "p04",
-      "name": "Player 1",
+      "name": "Josephine",
       "teamId": "otter"
     },
     {
       "id": "p05",
-      "name": "Minn",
-      "teamId": "pixel"
+      "name": "Lily",
+      "teamId": "otter"
     },
     {
       "id": "p06",
-      "name": "Anliang",
+      "name": "Zheng Yu",
       "teamId": "pixel"
     },
     {
       "id": "p07",
-      "name": "Chian Hao",
+      "name": "Aaron",
       "teamId": "pixel"
     },
     {
       "id": "p08",
-      "name": "Josephine",
+      "name": "Deepu",
       "teamId": "pixel"
     },
     {
       "id": "p09",
-      "name": "Player 2",
+      "name": "Linjuan",
       "teamId": "pixel"
     },
     {
       "id": "p10",
+      "name": "Boon Hoe",
+      "teamId": "pixel"
+    },
+    {
+      "id": "p11",
       "name": "Edwin",
       "teamId": "comet"
     },
     {
-      "id": "p11",
-      "name": "Kahchee",
-      "teamId": "comet"
-    },
-    {
       "id": "p12",
-      "name": "Joanna",
+      "name": "Kah Chee",
       "teamId": "comet"
     },
     {
       "id": "p13",
-      "name": "Hari",
+      "name": "Joanna",
       "teamId": "comet"
     },
     {
       "id": "p14",
-      "name": "Player 3",
+      "name": "Hari",
       "teamId": "comet"
     },
     {
       "id": "p15",
+      "name": "PK",
+      "teamId": "comet"
+    },
+    {
+      "id": "p16",
       "name": "Adi",
       "teamId": "mango"
     },
     {
-      "id": "p16",
-      "name": "Waihong",
-      "teamId": "mango"
-    },
-    {
       "id": "p17",
-      "name": "Zheng Yu",
+      "name": "Wai Hong",
       "teamId": "mango"
     },
     {
       "id": "p18",
-      "name": "Player 4",
+      "name": "Ciara",
       "teamId": "mango"
     },
     {
       "id": "p19",
-      "name": "Chuankai",
-      "teamId": "koala"
+      "name": "Hou Ren",
+      "teamId": "mango"
     },
     {
       "id": "p20",
-      "name": "Keming",
-      "teamId": "koala"
+      "name": "Melda",
+      "teamId": "mango"
     },
     {
       "id": "p21",
-      "name": "Tommi",
+      "name": "Chuan Kai",
       "teamId": "koala"
     },
     {
       "id": "p22",
-      "name": "Player 5",
+      "name": "Keming",
       "teamId": "koala"
     },
     {
       "id": "p23",
-      "name": "Weijie",
-      "teamId": "nova"
+      "name": "Tommi",
+      "teamId": "koala"
     },
     {
       "id": "p24",
-      "name": "Tony",
-      "teamId": "nova"
+      "name": "Telly",
+      "teamId": "koala"
     },
     {
       "id": "p25",
-      "name": "Ray",
-      "teamId": "nova"
+      "name": "Peiqi",
+      "teamId": "koala"
     },
     {
       "id": "p26",
-      "name": "Adrian",
+      "name": "Jordan",
       "teamId": "nova"
     },
     {
       "id": "p27",
-      "name": "Player 6",
+      "name": "Yuxuan",
       "teamId": "nova"
     },
     {
       "id": "p28",
-      "name": "Ciara",
-      "teamId": "maple"
+      "name": "Weixuan",
+      "teamId": "nova"
     },
     {
       "id": "p29",
-      "name": "Aaron",
-      "teamId": "maple"
+      "name": "Iwin",
+      "teamId": "nova"
     },
     {
       "id": "p30",
-      "name": "Deepu",
-      "teamId": "maple"
+      "name": "Angela",
+      "teamId": "nova"
     },
     {
       "id": "p31",
-      "name": "Linjuan",
+      "name": "Minn",
       "teamId": "maple"
     },
     {
       "id": "p32",
-      "name": "Player 7",
+      "name": "An Liang",
+      "teamId": "maple"
+    },
+    {
+      "id": "p33",
+      "name": "Chian Hao",
+      "teamId": "maple"
+    },
+    {
+      "id": "p34",
+      "name": "Adrian",
+      "teamId": "maple"
+    },
+    {
+      "id": "p35",
+      "name": "Hwee Hoon",
       "teamId": "maple"
     }
   ],

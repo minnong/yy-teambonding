@@ -6,7 +6,7 @@ import type { PublicSnapshot } from '@shared/protocol';
 import type { Team } from '@shared/types';
 
 const team = (id: string, score: number, extra: Partial<Team> = {}): Team => ({
-  id, name: id, color: '#fff', goesFirst: false, score, scoreChangedAt: 0, status: 'playing',
+  id, name: id, color: '#fff', goesFirst: false, goesLast: false, score, scoreChangedAt: 0, status: 'playing',
   departedOrder: null, riddleIndex: 0, riddleLockedUntil: 0, bossIndex: 0, bossDone: false, ...extra,
 });
 
@@ -65,6 +65,10 @@ describe('table signs', () => {
     expect(signText(team('a', 240))).toBe('★ 240');
     expect(signText(team('a', 10, { status: 'departed', departedOrder: 2 }))).toBe('✅ WENT 2ND');
   });
+  it('the goes-last team\'s sign carries a 🏁 while it plays', () => {
+    expect(signText(team('a', 120, { goesLast: true }))).toBe('🏁 ★ 120');
+    expect(signText(team('a', 120, { goesLast: true, status: 'departed', departedOrder: 7 }))).toBe('✅ WENT 7TH');
+  });
   it('truncateToFit shortens with an ellipsis', () => {
     const measure = (s: string) => s.length * 6;
     expect(truncateToFit('OTTERS', 60, measure)).toBe('OTTERS');
@@ -103,5 +107,36 @@ describe('wall leaderboard', () => {
     const long = boardLine(2, 'The Magnificent Otters', 5, 16);
     expect(long).toHaveLength(16);
     expect(long).toBe('2 THE MAGNI… ..5');
+  });
+
+  it('boardLine keeps a tag after a truncated name', () => {
+    expect(boardLine('🏁', 'Maple', 40, 22, '· LAST')).toBe('🏁 MAPLE · LAST .....40');
+    expect([...boardLine('🏁', 'Maple', 40, 22, '· LAST')]).toHaveLength(22);
+    expect(boardLine('🏁', 'The Magnificent Otters', 5, 22, '· LAST')).toBe('🏁 THE MAGN… · LAST ..5');
+  });
+
+  it('the goes-last team comes after the other playing teams, never as leader while they play', () => {
+    const rows = rankBoard(snap([
+      team('otter', 0, { status: 'departed', departedOrder: 1 }),
+      team('pixel', 40), team('maple', 300, { goesLast: true }), team('comet', 10),
+    ], ['otter']), 22);
+    expect(rows.map((r) => r.kind)).toEqual(['leader', 'team', 'team', 'departed']);
+    expect(rows[0]!.text).toBe(boardLine(1, 'pixel', 40, 22));
+    expect(rows[1]!.text).toBe(boardLine(2, 'comet', 10, 22));
+    expect(rows[2]!.text).toBe(boardLine('🏁', 'maple', 300, 22, '· LAST'));
+    expect(rows[3]!.text).toBe('✅ 1ST OTTER');
+  });
+
+  it('the goes-last team alone leads with points, and is listed as departed once called', () => {
+    const alone = rankBoard(snap([
+      team('pixel', 40, { status: 'departed', departedOrder: 1 }), team('maple', 300, { goesLast: true }),
+    ], ['pixel']), 22);
+    expect(alone.map((r) => r.kind)).toEqual(['leader', 'departed']);
+    expect(alone[0]!.text).toMatch(/^🏁 MAPLE · LAST/);
+    const gone = rankBoard(snap([
+      team('pixel', 40, { status: 'departed', departedOrder: 1 }),
+      team('maple', 300, { goesLast: true, status: 'departed', departedOrder: 2 }),
+    ], ['pixel', 'maple']), 22);
+    expect(gone.map((r) => r.text)).toEqual(['✅ 1ST PIXEL', '✅ 2ND MAPLE']);
   });
 });

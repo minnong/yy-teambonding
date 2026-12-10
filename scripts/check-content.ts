@@ -16,7 +16,7 @@ try {
 const problems = validateContent(c);
 for (const t of c.teams ?? []) {
   const n = (c.players ?? []).filter((p) => p.teamId === t.id).length;
-  console.log(`${t.goesFirst ? '★' : ' '} ${t.name.padEnd(16)} ${n} players`);
+  console.log(`${t.goesFirst ? '★' : t.goesLast ? '🏁' : ' '} ${t.name.padEnd(16)} ${n} players`);
 }
 console.log(`${c.players?.length ?? 0} players in ${c.teams?.length ?? 0} teams`);
 if (problems.length) {

@@ -57,6 +57,7 @@ h1{margin:0;font-size:22px;line-height:32px;text-align:center}
 .lb-x{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:rgba(255,255,255,.08);font-size:18px}
 .lb-table-btn{position:absolute;right:var(--sr);bottom:var(--sb);min-height:52px;padding:0 18px;border-radius:26px;background:#ffe066;color:#1a1a2e;font-size:17px;font-weight:800;z-index:115;box-shadow:0 3px 12px rgba(0,0,0,.4);animation:lb-pop .25s ease-out}
 .lb-table-btn.lb-boss{background:#b3205f;color:#fff}
+.lb-table-btn.lb-table-locked{max-width:150px;min-height:44px;padding:6px 14px;border-radius:22px;background:#4a4a63;color:#d4d4e4;font-size:14px;font-weight:700;line-height:1.25;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:default}
 .lb-hud.lb-sheet-open .lb-table-btn,.lb-hud.lb-card-open .lb-table-btn{bottom:calc(var(--sb) + 196px)}
 @keyframes lb-pop{from{transform:scale(.8);opacity:0}to{transform:none;opacity:1}}
 .lb-sheet{position:absolute;left:var(--sl);bottom:var(--sb);max-width:calc(100% - var(--sl) - var(--sr) - 150px);z-index:110}
@@ -93,6 +94,11 @@ h1{margin:0;font-size:22px;line-height:32px;text-align:center}
 .lb-answer .lb-primary{flex:0 0 auto}
 .lb-inline-err{margin:0;min-height:20px;color:#ff8a8a;font-size:15px}
 .lb-inline-err:empty{min-height:0}
+.lb-team-riddle{margin:-4px 0 0;font-size:14px}
+.lb-skip-confirm{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:#2e2e50;border:2px solid #ffe066}
+.lb-skip-confirm-text{margin:0;font-size:16px;font-weight:700}
+.lb-skip-confirm-actions{display:flex;gap:8px}
+.lb-skip-confirm-actions button{flex:1}
 .lb-quiz-layer{z-index:420}
 .lb-clock{font-size:24px;font-weight:800;color:#ffe066;min-width:56px;text-align:right}
 .lb-choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}

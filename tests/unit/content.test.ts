@@ -71,5 +71,21 @@ describe('content', () => {
     const i = fresh(); i.icebreakers[4] = '';
     expect(validateContent(i).join('\n')).toContain('icebreaker 5 is empty');
   });
-});
 
+  it('accepts a missing startsAt or a short one, rejects a blank, long or non-string startsAt', () => {
+    const none = fresh();
+    expect(none.startsAt).toBeUndefined(); // the fixture has none
+    expect(validateContent(none)).toEqual([]);
+    const ok = fresh();
+    ok.startsAt = '2pm';
+    expect(validateContent(ok)).toEqual([]);
+    const max = fresh();
+    max.startsAt = 'x'.repeat(20);
+    expect(validateContent(max)).toEqual([]);
+    for (const bad of ['', '   ', 'x'.repeat(21), 14 as unknown as string]) {
+      const c = fresh();
+      c.startsAt = bad;
+      expect(validateContent(c).join('\n')).toContain('startsAt must be a non-empty string of at most 20 characters');
+    }
+  });
+});

@@ -16,7 +16,7 @@ export function createState(content: Content, now: number, rng: () => number = M
   const teams: GameState['teams'] = {};
   for (const t of content.teams) {
     teams[t.id] = {
-      id: t.id, name: t.name, color: t.color, goesFirst: !!t.goesFirst,
+      id: t.id, name: t.name, color: t.color, goesFirst: !!t.goesFirst, goesLast: !!t.goesLast,
       score: 0, scoreChangedAt: now, status: 'playing', departedOrder: null,
       riddleIndex: 0, riddleLockedUntil: 0, bossIndex: 0, bossDone: false,
     };
@@ -48,11 +48,17 @@ export function persistable(state: GameState): Persisted {
 /**
  * Rebuilds a live state from a save. Icebreakers are dropped: every socket reconnects after a
  * restart, and a stale card would lock its two players out with "Already in an icebreaker".
+ * goesLast always comes from `content` (the host cannot change it), so a save from before it
+ * existed still holds the right team back without a Reset.
  */
-export function restore(saved: Persisted, now: number, rng: () => number = Math.random): GameState {
+export function restore(saved: Persisted, content: Content, now: number, rng: () => number = Math.random): GameState {
   const s: GameState = { ...structuredClone(saved), icebreakers: {}, motions: {}, online: {}, lastTickAt: now };
   // Saves from before epochs existed: a fresh one, so every identity stored until now re-picks.
   if (typeof s.epoch !== 'string' || s.epoch.length === 0) s.epoch = newEpoch(now, rng);
+  // A team set to go first in the People panel keeps that, and then cannot also go last.
+  for (const t of Object.values(s.teams)) {
+    t.goesLast = !!content.teams.find((c) => c.id === t.id)?.goesLast && !t.goesFirst;
+  }
   // Saves from before callTimes existed: exact times are lost, so the latest call keeps lastCallAt
   // and earlier ones fall back to the competition start.
   if (!Array.isArray(s.callTimes)) {

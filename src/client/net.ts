@@ -216,7 +216,7 @@ export class Net {
     let m: ServerMsg;
     try { m = JSON.parse(raw) as ServerMsg; } catch { return; }
     const now = Date.now();
-    if (m.type === 'welcome') { if (this.introSentAt > 0) this.sample({ sent: this.introSentAt, server: m.serverNow, received: now }); this.introSentAt = 0; }
+    if (m.type === 'welcome') { this.budget.setUnlimited(m.limits === false); if (this.introSentAt > 0) this.sample({ sent: this.introSentAt, server: m.serverNow, received: now }); this.introSentAt = 0; }
     else if (m.type === 'snapshot' && typeof m.snapshot?.serverNow === 'number') {
       this.sample({ sent: now, server: m.snapshot.serverNow, received: now });
     }

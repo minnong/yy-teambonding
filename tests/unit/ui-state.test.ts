@@ -2,14 +2,14 @@ import { describe, it, expect } from 'vitest';
 import {
   bannerPlan, bossActive, canIcebreak, cardView, celebrateView, closedToast, leaderboardRows,
   quizCountdown, quizExpired, quizResultText, quizSecondsLeft, quizToShow, sheetTarget, skipLockText,
-  tableButton, quizKey,
+  tableButton, quizKey, riddleToast, lockedPillText,
 } from '../../src/client/ui/uiState';
 import type { BossInfo } from '../../src/client/ui/uiState';
 import type { IcebreakerCard, PublicSnapshot } from '@shared/protocol';
 import type { Player, Team } from '@shared/types';
 
 const team = (id: string, extra: Partial<Team> = {}): Team => ({
-  id, name: id[0]!.toUpperCase() + id.slice(1), color: '#123456', goesFirst: false, score: 0, scoreChangedAt: 0,
+  id, name: id[0]!.toUpperCase() + id.slice(1), color: '#123456', goesFirst: false, goesLast: false, score: 0, scoreChangedAt: 0,
   status: 'playing', departedOrder: null, riddleIndex: 0, riddleLockedUntil: 0, bossIndex: 0, bossDone: false, ...extra,
 });
 const player = (id: string, teamId: string, name = id): Player =>
@@ -43,11 +43,23 @@ describe('riddle / boss button', () => {
   });
   it('is hidden away from my table, in warm-up, while paused, or after my team left', () => {
     expect(tableButton(snap(), 'me', false, null)).toBeNull();
-    expect(tableButton(snap({ phase: 'warmup' }), 'me', true, null)).toBeNull();
     expect(tableButton(snap({ paused: true }), 'me', true, null)).toBeNull();
     const gone = snap({ teams: { ...snap().teams, pixel: team('pixel', { status: 'departed', departedOrder: 1 }) } });
     expect(tableButton(gone, 'me', true, null)).toBeNull();
     expect(tableButton(snap(), 'ghost', true, null)).toBeNull();
+  });
+  it('is a locked pill in warm-up at my own table, hidden away from it, while paused, or for a stranger', () => {
+    const warm = snap({ phase: 'warmup' });
+    expect(tableButton(warm, 'me', true, null)).toBe('locked');
+    expect(tableButton(warm, 'me', false, null)).toBeNull();
+    expect(tableButton(snap({ phase: 'warmup', paused: true }), 'me', true, null)).toBeNull();
+    expect(tableButton(warm, 'ghost', true, null)).toBeNull();
+    // never in competition: the real button takes over
+    expect(tableButton(snap(), 'me', true, null)).toBe('riddle');
+  });
+  it('locked pill says when riddles start, or falls back without a startsAt', () => {
+    expect(lockedPillText('2pm')).toBe('🧩 Riddles unlock at 2pm');
+    expect(lockedPillText(undefined)).toBe('🧩 Riddles unlock when the game starts');
   });
   it('becomes Final boss when my team is the sole playing team, not done, and the boss has a q', () => {
     expect(bossActive(bossSnap(), 'pixel', bossQ)).toBe(true);
@@ -60,6 +72,20 @@ describe('riddle / boss button', () => {
     expect(tableButton(bossSnap(), 'me', true, { ...bossQ, done: true })).toBe('riddle');
     expect(tableButton(bossSnap(), 'me', true, null)).toBe('riddle');
     expect(tableButton(snap(), 'me', true, bossQ)).toBe('riddle');
+  });
+});
+
+describe('riddle toast for teammates', () => {
+  const nameOf = (id: string) => ({ bo: 'Bo', cy: 'Cy' })[id] ?? 'Someone';
+  it('names the teammate who solved or skipped', () => {
+    expect(riddleToast({ by: 'cy', how: 'solved' }, 'me', nameOf)).toBe('Cy solved the riddle! +30');
+    expect(riddleToast({ by: 'cy', how: 'skipped' }, 'me', nameOf)).toBe('Cy skipped the riddle — next one in 15 s');
+  });
+  it('is silent for the player who did it and for riddles without a by (catch-up, start, undo)', () => {
+    expect(riddleToast({ by: 'me', how: 'solved' }, 'me', nameOf)).toBeNull();
+    expect(riddleToast({ by: 'me', how: 'skipped' }, 'me', nameOf)).toBeNull();
+    expect(riddleToast({}, 'me', nameOf)).toBeNull();
+    expect(riddleToast({ how: 'solved' }, 'me', nameOf)).toBeNull();
   });
 });
 
@@ -167,9 +193,9 @@ describe('quiz after reconnect', () => {
 
 describe('riddle skip lock', () => {
   it('counts down from lockedUntil, then nothing', () => {
-    expect(skipLockText(30_000, 0)).toBe('30s');
-    expect(skipLockText(30_000, 29_500)).toBe('1s');
-    expect(skipLockText(30_000, 30_000)).toBeNull();
+    expect(skipLockText(15_000, 0)).toBe('15s');
+    expect(skipLockText(15_000, 14_500)).toBe('1s');
+    expect(skipLockText(15_000, 15_000)).toBeNull();
     expect(skipLockText(0, 10)).toBeNull();
   });
 });
@@ -206,5 +232,34 @@ describe('leaderboard overlay rows', () => {
     const rows = leaderboardRows(snap());
     expect(rows.map((r) => r.name)).toEqual(['Otter', 'Pixel', 'Comet']);
     expect(rows.every((r) => r.kind === 'team')).toBe(true);
+  });
+  it('lists the goes-last team after the other playing teams as 🏁 {name} · goes last, never as leader while they play', () => {
+    const s = snap({
+      teams: {
+        otter: team('otter', { status: 'departed', departedOrder: 1, score: 5 }),
+        pixel: team('pixel', { score: 40 }),
+        maple: team('maple', { score: 300, goesLast: true }),
+        comet: team('comet', { score: 90 }),
+      },
+      teamOrder: ['otter', 'pixel', 'maple', 'comet'],
+      departures: ['otter'],
+    });
+    expect(leaderboardRows(s)).toEqual([
+      { kind: 'leader', rank: 1, name: 'Comet', score: 90, color: '#123456', text: '1 Comet' },
+      { kind: 'team', rank: 2, name: 'Pixel', score: 40, color: '#123456', text: '2 Pixel' },
+      { kind: 'team', rank: null, name: 'Maple', score: 300, color: '#123456', text: '🏁 Maple · goes last' },
+      { kind: 'departed', rank: null, name: 'Otter', score: 5, color: '#123456', text: '✅ 1ST Otter' },
+    ]);
+  });
+  it('the goes-last team leads once it is the only team playing (with points)', () => {
+    const s = snap({
+      teams: {
+        otter: team('otter', { status: 'departed', departedOrder: 1 }),
+        maple: team('maple', { score: 300, goesLast: true }),
+      },
+      teamOrder: ['otter', 'maple'],
+      departures: ['otter'],
+    });
+    expect(leaderboardRows(s)[0]).toMatchObject({ kind: 'leader', rank: null, text: '🏁 Maple · goes last' });
   });
 });

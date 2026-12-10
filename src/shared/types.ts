@@ -4,7 +4,8 @@ export interface AvatarLook { skin: number; hair: number; hairColor: number; top
   topColor: number; bottomsColor: number; accessory: number }      // indexes into AVATAR_OPTIONS
 export interface Motion { path: Vec[]; startedAt: number }          // path[0] = start; speed WALK_SPEED
 export type Phase = 'warmup' | 'competition';
-export interface Team { id: TeamId; name: string; color: string; goesFirst: boolean;
+/** goesLast: never called while another team is playing (shared/ranking.ts); from content only. */
+export interface Team { id: TeamId; name: string; color: string; goesFirst: boolean; goesLast: boolean;
   score: number; scoreChangedAt: number; status: 'playing' | 'departed';
   departedOrder: number | null; riddleIndex: number; riddleLockedUntil: number;
   bossIndex: number; bossDone: boolean }
@@ -33,7 +34,8 @@ export interface GameState {
   // runtime only, never persisted:
   motions: Record<PlayerId, Motion>; online: Record<PlayerId, boolean>; lastTickAt: number;
 }
-export interface Content { teams: { id: TeamId; name: string; color: string; goesFirst?: boolean }[];
+/** `startsAt` (optional, at most 20 chars, e.g. "2pm") is shown in warm-up: "🧩 Riddles unlock at 2pm". */
+export interface Content { startsAt?: string; teams: { id: TeamId; name: string; color: string; goesFirst?: boolean; goesLast?: boolean }[];
   players: { id: PlayerId; name: string; teamId: TeamId }[];
   icebreakers: string[]; riddles: { q: string; answers: string[] }[];
   quiz: { q: string; choices: string[]; correct: number }[];

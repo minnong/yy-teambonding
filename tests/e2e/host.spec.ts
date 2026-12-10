@@ -33,10 +33,13 @@ test('host: start, call next shows confirm with exact copy, undo', async ({ page
 
   await page.getByRole('button', { name: 'START COMPETITION' }).click();
   await expect(dialog(page)).toContainText(`${TEAM_UP('otter')} goes first`);
+  await expect(dialog(page)).toContainText(`${TEAM_UP('maple')} goes last`);
   await dialog(page).getByRole('button', { name: 'Start' }).click();
   await expect(page.locator('.h-pill')).toHaveText('COMPETITION');
   await expect(page.getByRole('button', { name: 'START COMPETITION' })).toBeDisabled();
   await expect(board(page)).toContainText(`✅ 1ST ${TEAM.otter}`);
+  // The real roster's goes-last team is listed after the others, unranked.
+  await expect(board(page).locator('.h-row-playing').last()).toContainText(`🏁 ${TEAM.maple} · goes last`);
   await expect(page.locator('.h-timer-value')).toHaveText(/^0:0\d$/);
 
   // Give pixel the lead from the Scores tab, so the next call is deterministic.

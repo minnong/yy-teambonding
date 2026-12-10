@@ -1,7 +1,8 @@
 // Pure view rules for the in-room HUD: which buttons show, the icebreaker card's state, quiz and
 // riddle countdowns, banners and leaderboard rows. No DOM, no Net: unit-tested in Node.
+import { POINTS, RIDDLE_SKIP_LOCK_MS } from '@shared/constants';
 import { ordinal } from '@shared/ordinal';
-import type { IcebreakerCard, IcebreakerClosedReason, PublicSnapshot } from '@shared/protocol';
+import type { IcebreakerCard, IcebreakerClosedReason, PublicSnapshot, RiddleHow } from '@shared/protocol';
 import type { PlayerId, TeamId } from '@shared/types';
 import { rankPlaying } from '../room/leaderboard';
 
@@ -29,12 +30,24 @@ export function bossActive(s: PublicSnapshot, teamId: TeamId | undefined, boss: 
   return left.length === 1 && left[0] === teamId && !s.teams[teamId]!.bossDone && !!boss && !boss.done && boss.q !== null;
 }
 
-/** The table button: Riddle at my own table during an unpaused competition, Final boss while the boss is on. */
-export function tableButton(s: PublicSnapshot, me: PlayerId, nearOwnTable: boolean, boss: BossInfo | null): 'riddle' | 'boss' | null {
+export type TableButton = 'riddle' | 'boss' | 'locked' | null;
+
+/**
+ * The table button at my own table: Riddle during an unpaused competition while my team plays,
+ * Final boss while the boss is on, and a non-clickable "locked" pill during an unpaused warm-up
+ * (so a missing Riddle button does not look like a bug). Null away from my table or while paused.
+ */
+export function tableButton(s: PublicSnapshot, me: PlayerId, nearOwnTable: boolean, boss: BossInfo | null): TableButton {
   const t = teamOf(s, me);
-  if (!nearOwnTable || s.phase !== 'competition' || s.paused || !playing(s, t)) return null;
+  if (!nearOwnTable || s.paused || !playing(s, t)) return null;
+  if (s.phase === 'warmup') return 'locked';
+  if (s.phase !== 'competition') return null;
   return bossActive(s, t, boss) ? 'boss' : 'riddle';
 }
+
+/** The warm-up pill in the Riddle button's place. */
+export const lockedPillText = (startsAt: string | undefined): string =>
+  startsAt ? `🧩 Riddles unlock at ${startsAt}` : '🧩 Riddles unlock when the game starts';
 
 /** Who the proximity sheet is about: the tapped (pinned) player while still near, else the nearest. */
 export function sheetTarget(near: readonly PlayerId[], pinned: PlayerId | null): PlayerId | null {
@@ -130,6 +143,20 @@ export function skipLockText(lockedUntil: number, now: number): string | null {
   return now < lockedUntil ? quizCountdown(lockedUntil, now) : null;
 }
 
+/** Whole seconds of the skip lockout, for copy ("15 s"). */
+export const SKIP_LOCK_S = Math.round(RIDDLE_SKIP_LOCK_MS / 1000);
+
+/**
+ * Toast for teammates when the shared riddle moved on: who solved or skipped it. Null for the
+ * player who did it, and for riddles that carry no `by` (catch-up after welcome, start, undo).
+ */
+export function riddleToast(m: { by?: PlayerId; how?: RiddleHow }, me: PlayerId, nameOf: (id: PlayerId) => string): string | null {
+  if (!m.by || m.by === me) return null;
+  if (m.how === 'solved') return `${nameOf(m.by)} solved the riddle! +${POINTS.riddle}`;
+  if (m.how === 'skipped') return `${nameOf(m.by)} skipped the riddle — next one in ${SKIP_LOCK_S} s`;
+  return null;
+}
+
 export type BannerPlan = { kind: 'clear' } | { kind: 'sticky'; text: string } | { kind: 'timed'; text: string; ms: number };
 
 export function bannerPlan(text: string): BannerPlan {
@@ -212,11 +239,14 @@ export interface LeaderRow {
   text: string;
 }
 
-/** Same ranking as the wall board: playing teams by score (leader only with points), then departed in order. */
+/**
+ * Same ranking as the wall board: playing teams by score (leader only with points), the goes-last
+ * team after them as `🏁 {name} · goes last` (unranked), then departed in order.
+ */
 export function leaderboardRows(s: PublicSnapshot): LeaderRow[] {
   const rows: LeaderRow[] = rankPlaying(s).map((t, i) => ({
-    kind: i === 0 && t.score > 0 ? 'leader' : 'team', rank: i + 1, name: t.name, score: t.score, color: t.color,
-    text: `${i + 1} ${t.name}`,
+    kind: i === 0 && t.score > 0 ? 'leader' : 'team', rank: t.goesLast ? null : i + 1, name: t.name, score: t.score, color: t.color,
+    text: t.goesLast ? `🏁 ${t.name} · goes last` : `${i + 1} ${t.name}`,
   }));
   s.departures.forEach((id, i) => {
     const t = s.teams[id];

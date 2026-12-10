@@ -6,6 +6,8 @@ export interface Env {
   ROOM: DurableObjectNamespace<Room>;
   ASSETS: Fetcher;
   HOST_PIN: string;
+  /** 'off' turns the client message caps off (self-hosted container, no daily quota). */
+  LOBBY_LIMITS?: string;
 }
 
 export default {

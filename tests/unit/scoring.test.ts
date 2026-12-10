@@ -432,7 +432,7 @@ describe('scoring: riddles', () => {
     expect(s.teams.pixel!.riddleIndex).toBe(1);
     expect(r.out).toEqual([
       { to: 'all', msg: { type: 'float', teamId: 'pixel', text: '+30 riddle' } },
-      { to: { team: 'pixel' }, msg: { type: 'riddle', index: 1, q: content.riddles[1]!.q, lockedUntil: 0 } },
+      { to: { team: 'pixel' }, msg: { type: 'riddle', index: 1, q: content.riddles[1]!.q, lockedUntil: 0, by: 'p07', how: 'solved' } },
     ]);
     expect(r.persist).toBe(true);
     expect(r.snapshot).toBe(true);
@@ -448,12 +448,13 @@ describe('scoring: riddles', () => {
     s.teams.pixel!.riddleIndex = last;
     const r2 = run(s, { type: 'riddleAnswer', playerId: 'p07', text: ans(last) }, 2200);
     expect(r2.out.find((o) => o.msg.type === 'riddle')).toEqual(
-      { to: { team: 'pixel' }, msg: { type: 'riddle', index: last + 1, q: null, lockedUntil: 0 } },
+      { to: { team: 'pixel' }, msg: { type: 'riddle', index: last + 1, q: null, lockedUntil: 0, by: 'p07', how: 'solved' } },
     );
     expect(run(s, { type: 'riddleAnswer', playerId: 'p07', text: ans(0) }, 2300).error).toBeTruthy();
   });
 
-  it('skip locks for 30 s', () => {
+  it('skip locks for 15 s', () => {
+    expect(RIDDLE_SKIP_LOCK_MS).toBe(15000);
     const s = competing();
     place(s, 'p06', near(1));
     const r = run(s, { type: 'riddleSkip', playerId: 'p06' }, 2000);
@@ -461,15 +462,14 @@ describe('scoring: riddles', () => {
     expect(s.teams.pixel!.riddleIndex).toBe(1);
     expect(s.teams.pixel!.riddleLockedUntil).toBe(2000 + RIDDLE_SKIP_LOCK_MS);
     expect(s.teams.pixel!.score).toBe(0);
-    expect(r.out).toEqual([
-      { to: { team: 'pixel' }, msg: { type: 'riddle', index: 1, q: content.riddles[1]!.q, lockedUntil: 32000 } },
-    ]);
+    expect(r.out.map((o) => o.to)).toEqual([{ team: 'pixel' }]);
+    expect(r.out[0]!.msg).toEqual({ type: 'riddle', index: 1, q: content.riddles[1]!.q, lockedUntil: 17000, by: 'p06', how: 'skipped' });
     expect(r.persist).toBe(true);
     const before = clone(s);
-    expect(run(s, { type: 'riddleAnswer', playerId: 'p07', text: ans(1) }, 31999).error).toBeTruthy();
-    expect(run(s, { type: 'riddleSkip', playerId: 'p06' }, 31999).error).toBeTruthy();
+    expect(run(s, { type: 'riddleAnswer', playerId: 'p07', text: ans(1) }, 16999).error).toBeTruthy();
+    expect(run(s, { type: 'riddleSkip', playerId: 'p06' }, 16999).error).toBeTruthy();
     expect(s).toEqual(before);
-    expect(run(s, { type: 'riddleAnswer', playerId: 'p06', text: ans(1) }, 32000).error).toBeUndefined();
+    expect(run(s, { type: 'riddleAnswer', playerId: 'p06', text: ans(1) }, 17000).error).toBeUndefined();
     expect(s.teams.pixel!.riddleIndex).toBe(2);
   });
 });

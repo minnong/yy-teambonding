@@ -20,7 +20,7 @@ import {
 } from './modals';
 import {
   EMOTE_EMOJI, PAUSED_TEXT, PENDING_MS, PendingGuard, WRONG_TEXT, canIcebreak, cardView, celebrateView,
-  closedToast, quizKey, quizResultText, quizStillOpen, quizToShow, sheetTarget, tableButton, teamOf,
+  closedToast, lockedPillText, quizKey, quizResultText, quizStillOpen, quizToShow, riddleToast, sheetTarget, tableButton, teamOf,
   youreUpMissed,
 } from './uiState';
 import { moveHeldText } from '../room/moveThrottle';
@@ -82,7 +82,7 @@ export function mountRoomUi(net: Net, me: Me, room: RoomApi, store: UiStore, ini
   let riddle: RiddleModal | null = null;
   const tableBtn = button('lb-table-btn', '', () => {
     const kind = tableButton(snap, myId, nearOwn, store.boss());
-    if (!kind || riddle) return;
+    if (!kind || kind === 'locked' || riddle) return;
     riddle = openRiddleModal(hud, {
       kind,
       get: () => (kind === 'boss' ? store.boss() : store.riddle()),
@@ -107,8 +107,11 @@ export function mountRoomUi(net: Net, me: Me, room: RoomApi, store: UiStore, ini
   const renderTable = () => {
     const kind = tableButton(snap, myId, nearOwn, store.boss());
     tableBtn.hidden = !kind;
-    tableBtn.textContent = kind === 'boss' ? '💀 Final boss' : '🧩 Riddle';
+    tableBtn.textContent = kind === 'boss' ? '💀 Final boss' : kind === 'locked' ? lockedPillText(snap.startsAt) : '🧩 Riddle';
     tableBtn.classList.toggle('lb-boss', kind === 'boss');
+    // Warm-up: a greyed, non-clickable pill in the Riddle button's place.
+    tableBtn.classList.toggle('lb-table-locked', kind === 'locked');
+    tableBtn.disabled = kind === 'locked';
     // An open modal closes if it no longer applies (paused, team left, boss started or beaten).
     // Proximity alone does not close it: the field keeps what was typed.
     if (riddle && tableButton(snap, myId, true, store.boss()) !== riddle.kind) riddle.close();
@@ -329,7 +332,14 @@ export function mountRoomUi(net: Net, me: Me, room: RoomApi, store: UiStore, ini
     }
     renderCard();
   });
-  on('riddle', () => { guard.clear(RIDDLE); riddle?.update(); renderTable(); });
+  on('riddle', (m) => {
+    guard.clear(RIDDLE);
+    riddle?.update();
+    renderTable();
+    // The riddle is shared: tell the rest of the team who moved it on.
+    const t = riddleToast(m, myId, nameOf);
+    if (t) banners.toast(t);
+  });
   on('boss', () => { guard.clear(RIDDLE); riddle?.update(); renderTable(); });
   on('quiz', (m) => {
     if (snap.teams[teamOf(snap, myId) ?? '']?.status !== 'playing') return;

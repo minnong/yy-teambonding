@@ -39,6 +39,9 @@ export const SESSION_WORST_CASE = PLAYERS * SESSION_WINDOWS * ACT_CAP + JOIN_FRA
 export interface BudgetStore { load(): number[]; save(charges: number[]): void }
 
 export class ActBudget {
+  /** Set from the server's welcome: a self-hosted room with no daily quota sends limits:false. */
+  unlimited = false;
+  setUnlimited(on: boolean): void { this.unlimited = on; }
   /** One timestamp per unit charged, ascending. */
   private charges: number[];
   /** A charged walk is outstanding: its stop is prepaid. */
@@ -56,6 +59,7 @@ export class ActBudget {
    * than JOIN_LOOK_MAX of them in the last JOIN_LOOK_WINDOW_MS. Never charged to the act cap.
    */
   takeJoinLook(now: number): boolean {
+    if (this.unlimited) return true;
     while (this.joinLooks.length > 0 && this.joinLooks[0]! <= now - JOIN_LOOK_WINDOW_MS) this.joinLooks.shift();
     if (this.joinLooks.length >= JOIN_LOOK_MAX) return false;
     this.joinLooks.push(now);
@@ -72,6 +76,7 @@ export class ActBudget {
 
   /** The earliest time `type` would be accepted (`now` if it would be accepted now). */
   allowedAt(type: string, now: number): number {
+    if (this.unlimited) return now;
     if (type === 'stop' && this.walking) return now;
     this.prune(now);
     const over = this.charges.length + this.cost(type) - this.limit(type);
@@ -81,6 +86,7 @@ export class ActBudget {
 
   /** Charges and returns true if `type` may be sent at `now`; returns false (no charge) otherwise. */
   take(type: string, now: number): boolean {
+    if (this.unlimited) { this.walking = type === 'walk' ? true : type === 'stop' ? false : this.walking; return true; }
     if (type === 'stop' && this.walking) { this.walking = false; return true; }
     if (this.allowedAt(type, now) > now) return false;
     for (let i = 0; i < this.cost(type); i++) this.charges.push(now);

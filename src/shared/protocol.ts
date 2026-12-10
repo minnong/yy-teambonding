@@ -67,6 +67,8 @@ export interface PublicSnapshot {
   lastCallAt: number | null;
   /** The active quiz question without its correct index or anyone's answers. */
   quizActive: { q: string; choices: string[]; endsAt: number } | null;
+  /** content.startsAt when set (e.g. "2pm"), for the warm-up "Riddles unlock at" pill. Not secret. */
+  startsAt?: string;
   serverNow: number;
 }
 
@@ -76,10 +78,13 @@ export interface IcebreakerCard {
   id: string; a: PlayerId; b: PlayerId; prompt: string; answeredBy: PlayerId | null;
 }
 export type IcebreakerClosedReason = 'left' | 'departed' | 'cancelled' | 'done';
+/** Why a team's riddle moved on: someone answered it, or someone skipped it. */
+export type RiddleHow = 'solved' | 'skipped';
 
 export type ServerMsg =
   // session
-  | { type: 'welcome'; you: PlayerId; token: string; serverNow: number; snapshot: PublicSnapshot }
+  /** `limits: false` = the server runs without the client message caps (self-hosted, no quota). */
+  | { type: 'welcome'; you: PlayerId; token: string; serverNow: number; snapshot: PublicSnapshot; limits?: false }
   | { type: 'snapshot'; snapshot: PublicSnapshot }
   | { type: 'nameTaken'; playerId: PlayerId }
   | { type: 'kicked' }
@@ -91,7 +96,11 @@ export type ServerMsg =
   | { type: 'banner'; text: string }
   // activities
   | { type: 'icebreaker'; card: IcebreakerCard | null; closedReason?: IcebreakerClosedReason }
-  | { type: 'riddle'; index: number; q: string | null; lockedUntil: number }
+  /**
+   * `by` / `how` are set only when the riddle moved on because of a teammate's answer or skip, so
+   * the rest of the team can be told who did it. Catch-up and start/undo riddles carry neither.
+   */
+  | { type: 'riddle'; index: number; q: string | null; lockedUntil: number; by?: PlayerId; how?: RiddleHow }
   /** `intro` (content.boss.intro) comes with an active step 0. */
   | { type: 'boss'; index: number; q: string | null; done: boolean; intro?: string }
   | { type: 'quiz'; q: string; choices: string[]; endsAt: number }
@@ -106,6 +115,8 @@ export type ServerMsg =
       connectedPerTeam: Record<TeamId, { online: number; total: number }>;
       msgCount: number; nextLeader: { id: TeamId; name: string; score: number } | null;
       lastCallAt: number | null;
+      /** false = no message caps (self-hosted): the footer shows a plain count. */
+      limits?: false;
     };
 
 // ---------- Wire schemas (client → server) ----------

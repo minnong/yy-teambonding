@@ -17,6 +17,7 @@ It runs on Cloudflare (free plan). The room keeps names, avatars and scores unti
 Edit `content/event.json`:
 
 - `teams`: each has an `id`, a `name` and a `color` (hex). Exactly one team must have `"goesFirst": true`.
+  - At most one team may have `"goesLast": true` (it can't also go first). That team plays and scores as normal, but CALL NEXT TEAM never sends it out while another team is still playing, so it always leaves last (and gets the final boss). The real roster has Team 7 (`maple`) going last. The host page cannot change it, and it applies to the saved room straight away after a deploy (no Reset needed for this flag; other roster changes still need one). The "Goes first" choice in the People tab does not offer it.
 - `players`: each has an `id` (unique), a `name` and a `teamId` that matches a team.
 
 ```json
@@ -32,7 +33,7 @@ Edit `content/event.json`:
 }
 ```
 
-The same file also holds the icebreakers, riddles, quiz questions and the final boss puzzle. Then run `npm run check-content`. It checks the file the way the server will and lists each team's size. Then run `npm run deploy`. Deploy runs the same check first and stops if the file has a problem, so a typo can't break the live site.
+The same file also holds the icebreakers, riddles, quiz questions and the final boss puzzle, and an optional `"startsAt": "2pm"` (the time on the warm-up "Riddles unlock at" pill). Then run `npm run check-content`. It checks the file the way the server will and lists each team's size. Then run `npm run deploy`. Deploy runs the same check first and stops if the file has a problem, so a typo can't break the live site.
 
 **After deploying a new roster, press Reset on the host page** (Scores tab, Danger zone). The room keeps the roster it already has saved, so the new names and teams only appear after a Reset. Do this before the event, never during it.
 
@@ -87,6 +88,9 @@ All buttons are on the Run tab unless noted. Tabs: Run, Scores, People, QR.
 Other things to know:
 
 - "Reconnecting..." at the top of the host page means the connection dropped. The buttons are disabled until it is back (a few seconds). Nothing is lost.
+- The goes-last team (Team 7, marked 🏁) is never "Next up" while any other team is playing, even when it has the most points. Every leaderboard lists it after the others: the wall board shows "🏁 TEAM 7 · LAST" with its score, and the phone leaderboard and host page show "🏁 Team 7 · goes last". Its table sign reads "🏁 ★ score". It is called last.
+- Riddles are shared by the team: each team has one riddle at a time, at its own table, and anyone on the team can answer it (+30). Skip asks "Skip for your whole team?" first, then moves the whole team on to the next riddle, which unlocks after 15 s. Teammates see a toast saying who solved or skipped it.
+- During the warm-up, a player at their own table sees a grey "🧩 Riddles unlock at 2pm" pill where the Riddle button will be. The time comes from `"startsAt"` in `content/event.json` (optional, up to 20 characters; without it the pill says "when the game starts").
 - The last team left gets a "final boss" puzzle. Call them when the next activity is ready, whether or not they finished it.
 - Each button ignores very quick double taps on purpose.
 
@@ -120,6 +124,7 @@ docker run -p 8787:8787 -e HOST_PIN='a-long-pin' -v team-lobby-data:/data team-l
 
 Then open `http://<server>:8787` (players) and `http://<server>:8787/host` (host).
 
+- **No message limit.** The container has no Cloudflare daily quota, so the per-phone message cap is off (taps go through at once, no "slow down" toasts) and the host footer shows a plain count. To turn the cap back on, add `-e LOBBY_LIMITS=on`.
 - **One container only.** All players must reach the same container, because the room lives inside it. Don't scale it to more than 1 replica.
 - **Keep `/data` on a volume.** It holds the roster, scores and calls. Without a volume, a restart loses them.
 - **HTTPS and WebSockets.** Put it behind your usual load balancer or ingress for HTTPS. The ingress must allow WebSocket connections on `/ws`, or the game won't connect.

@@ -15,6 +15,8 @@ export const TEAM: Record<string, string> = Object.fromEntries(content.teams.map
 /** How the host console writes a team in capitals, e.g. "TEAM OTTER" or "TEAM 1". */
 export const TEAM_UP = (id: string): string => teamLabel(TEAM[id]!).toUpperCase();
 export const playerName = (id: string): string => content.players.find((p) => p.id === id)!.name;
+/** The real riddle pool, in order (every team starts at index 0). */
+export const RIDDLES = content.riddles;
 export const teamSize = (id: string): number => content.players.filter((p) => p.teamId === id).length;
 
 type HostState = Extract<ServerMsg, { type: 'hostState' }>;

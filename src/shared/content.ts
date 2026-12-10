@@ -7,9 +7,14 @@ export const MIN_RIDDLES = 15;
 export const MIN_QUIZ = 12;
 export const MIN_BOSS_STEPS = 4;
 export const MAX_BOSS_STEPS = 5;
+export const MAX_STARTS_AT = 20;
 
 export function validateContent(c: Content): string[] {
   const p: string[] = [];
+  const at: unknown = c.startsAt;
+  if (at !== undefined && (typeof at !== 'string' || !at.trim() || at.length > MAX_STARTS_AT)) {
+    p.push(`startsAt must be a non-empty string of at most ${MAX_STARTS_AT} characters, like "2pm" (or leave it out)`);
+  }
   const teamIds = new Set<string>();
   for (const t of c.teams) {
     if (teamIds.has(t.id)) p.push(`duplicate team id: ${t.id}`);
@@ -17,6 +22,9 @@ export function validateContent(c: Content): string[] {
   }
   const first = c.teams.filter((t) => t.goesFirst).length;
   if (first !== 1) p.push(`exactly one team must have goesFirst (found ${first})`);
+  const last = c.teams.filter((t) => t.goesLast).length;
+  if (last > 1) p.push(`at most one team can have goesLast (found ${last})`);
+  for (const t of c.teams) if (t.goesFirst && t.goesLast) p.push(`team ${t.id} cannot have both goesFirst and goesLast`);
 
   const playerIds = new Set<string>();
   for (const pl of c.players) {

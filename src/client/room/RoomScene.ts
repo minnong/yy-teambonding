@@ -79,6 +79,8 @@ export class RoomScene extends Phaser.Scene {
 
   constructor(private readonly net: Net, private readonly me: Me, snapshot: PublicSnapshot) {
     super({ key: 'room' });
+    // A self-hosted room without message caps (welcome limits:false) also drops the move throttle.
+    this.moves.unlimited = () => this.net.budget.unlimited;
     this.snap = snapshot;
     this.setSnapshot(snapshot);
   }

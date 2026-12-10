@@ -11,4 +11,16 @@ describe('real content/event.json', () => {
     const c = JSON.parse(readFileSync(path, 'utf8')) as Content;
     expect(validateContent(c)).toEqual([]);
   });
+
+  it('has Team 7 (maple) as the one goes-last team', () => {
+    const path = resolve(import.meta.dirname, '../../content/event.json');
+    const c = JSON.parse(readFileSync(path, 'utf8')) as Content;
+    expect(c.teams.filter((t) => t.goesLast).map((t) => t.id)).toEqual(['maple']);
+  });
+
+  it('says riddles start at 2pm (the warm-up pill)', () => {
+    const path = resolve(import.meta.dirname, '../../content/event.json');
+    const c = JSON.parse(readFileSync(path, 'utf8')) as Content;
+    expect(c.startsAt).toBe('2pm');
+  });
 });
