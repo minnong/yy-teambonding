@@ -23,9 +23,21 @@ function del(k: string): void {
   try { localStorage.removeItem(k); } catch { /* memory only */ }
 }
 
+/**
+ * A fresh per-browser token. `crypto.randomUUID` only exists on secure pages (https:// or localhost),
+ * so a plain-http deployment (e.g. http://<ip>/) falls back to getRandomValues, which every page has.
+ */
+export function newToken(c: Crypto | undefined = globalThis.crypto): string {
+  if (typeof c?.randomUUID === 'function') return c.randomUUID();
+  const bytes = new Uint8Array(16);
+  if (typeof c?.getRandomValues === 'function') c.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 export function browserToken(): string {
   let t = get(TOKEN_KEY);
-  if (!t || t.length < 8) { t = crypto.randomUUID(); set(TOKEN_KEY, t); }
+  if (!t || t.length < 8) { t = newToken(); set(TOKEN_KEY, t); }
   return t;
 }
 
