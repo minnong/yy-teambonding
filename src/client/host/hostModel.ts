@@ -64,12 +64,14 @@ export function budgetPercent(count: number, budget: number = MESSAGE_BUDGET): n
 }
 
 /** Red above 80% of the budget. */
-export function budgetLevel(count: number, budget: number = MESSAGE_BUDGET): 'ok' | 'red' {
+export function budgetLevel(count: number, budget: number = MESSAGE_BUDGET, limited = true): 'ok' | 'red' {
+  if (!limited) return 'ok';
   return budgetPercent(count, budget) > 80 ? 'red' : 'ok';
 }
 
-export function budgetText(count: number, budget: number = MESSAGE_BUDGET): string {
+export function budgetText(count: number, budget: number = MESSAGE_BUDGET, limited = true): string {
   const f = (n: number) => n.toLocaleString('en-US');
+  if (!limited) return `Messages today: ${f(count)}`;
   return `Messages today: ${f(count)} / ${f(budget)} budget`;
 }
 

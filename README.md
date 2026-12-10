@@ -124,6 +124,7 @@ docker run -p 8787:8787 -e HOST_PIN='a-long-pin' -v team-lobby-data:/data team-l
 
 Then open `http://<server>:8787` (players) and `http://<server>:8787/host` (host).
 
+- **No message limit.** The container has no Cloudflare daily quota, so the per-phone message cap is off (taps go through at once, no "slow down" toasts) and the host footer shows a plain count. To turn the cap back on, add `-e LOBBY_LIMITS=on`.
 - **One container only.** All players must reach the same container, because the room lives inside it. Don't scale it to more than 1 replica.
 - **Keep `/data` on a volume.** It holds the roster, scores and calls. Without a volume, a restart loses them.
 - **HTTPS and WebSockets.** Put it behind your usual load balancer or ingress for HTTPS. The ingress must allow WebSocket connections on `/ws`, or the game won't connect.

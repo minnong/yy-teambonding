@@ -83,7 +83,8 @@ export type RiddleHow = 'solved' | 'skipped';
 
 export type ServerMsg =
   // session
-  | { type: 'welcome'; you: PlayerId; token: string; serverNow: number; snapshot: PublicSnapshot }
+  /** `limits: false` = the server runs without the client message caps (self-hosted, no quota). */
+  | { type: 'welcome'; you: PlayerId; token: string; serverNow: number; snapshot: PublicSnapshot; limits?: false }
   | { type: 'snapshot'; snapshot: PublicSnapshot }
   | { type: 'nameTaken'; playerId: PlayerId }
   | { type: 'kicked' }
@@ -114,6 +115,8 @@ export type ServerMsg =
       connectedPerTeam: Record<TeamId, { online: number; total: number }>;
       msgCount: number; nextLeader: { id: TeamId; name: string; score: number } | null;
       lastCallAt: number | null;
+      /** false = no message caps (self-hosted): the footer shows a plain count. */
+      limits?: false;
     };
 
 // ---------- Wire schemas (client → server) ----------

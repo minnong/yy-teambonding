@@ -22,8 +22,13 @@ case "$HOST_PIN" in
     Q='`' ;;
   *) Q="'" ;;
 esac
+# No Cloudflare daily quota in a container, so the client message caps are off unless asked for.
+case "${LOBBY_LIMITS:-off}" in
+  on|off) ;;
+  *) echo "team-lobby: LOBBY_LIMITS must be on or off" >&2; exit 1 ;;
+esac
 umask 077
-printf 'HOST_PIN=%s%s%s\n' "$Q" "$HOST_PIN" "$Q" > /app/.dev.vars
+printf 'HOST_PIN=%s%s%s\nLOBBY_LIMITS=%s\n' "$Q" "$HOST_PIN" "$Q" "${LOBBY_LIMITS:-off}" > /app/.dev.vars
 unset HOST_PIN Q
 
 exec /app/node_modules/.bin/wrangler dev \

@@ -351,8 +351,9 @@ function render(): void {
   renderRun(b);
   renderScores(b);
   renderPeople(b);
-  const lvl = budgetLevel(hs.msgCount);
-  view.footer.textContent = budgetText(hs.msgCount);
+  const limited = hs.limits !== false;
+  const lvl = budgetLevel(hs.msgCount, undefined, limited);
+  view.footer.textContent = budgetText(hs.msgCount, undefined, limited);
   view.footer.classList.toggle('h-red', lvl === 'red');
   tickTimer();
 }

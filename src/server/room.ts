@@ -12,6 +12,7 @@ import {
 } from '../shared/game/index';
 import { close, decode, encode, send, sendError } from './wire';
 import { attachmentOf, isFor, isHostSock, isPlayerSock, listSockets, socketsOf } from './sockets';
+import { limitsOn } from './limits';
 
 /** Close codes sent to clients. */
 export const CLOSE = {
@@ -208,7 +209,7 @@ export class Room extends DurableObject<Env> {
     const ctx = this.ctxAt(now);
     const r = apply(this.game, { type: 'connect', playerId }, ctx);
     if (r.error) { ws.serializeAttachment(null); sendError(ws, r.error); return; }
-    send(ws, { type: 'welcome', you: playerId, token, serverNow: now, snapshot: publicSnapshot(this.game, ctx) });
+    send(ws, { type: 'welcome', you: playerId, token, serverNow: now, snapshot: publicSnapshot(this.game, ctx), ...(limitsOn(this.env) ? {} : { limits: false as const }) });
     for (const m of catchUp(this.game, playerId, ctx)) send(ws, m);
     await this.commit(r, ws, now, ws);
     await this.ensureAlarm();
@@ -313,6 +314,7 @@ export class Room extends DurableObject<Env> {
       type: 'hostState', snapshot, connectedPerTeam, msgCount: g.msgCount.count,
       nextLeader: t ? { id: t.id, name: t.name, score: t.score } : null,
       lastCallAt: g.lastCallAt,
+      ...(limitsOn(this.env) ? {} : { limits: false as const }),
     };
   }
 
